@@ -250,6 +250,15 @@ function findElementByClassList(classList) {
 try {
   console.log("[GoKwik OCC][diag] script running at " + Math.round(performance.now()) + " ms · readyState=" + document.readyState +
     " · holdActive=" + window.__gkOccActive);
+  var gkDiagLow = 0;
+  ["pointerdown", "pointerup", "touchend", "submit"].forEach(function (type) {
+    window.addEventListener(type, function (ev) {
+      if (gkDiagLow++ >= 10) return;
+      var p = [];
+      try { p = (ev.composedPath ? ev.composedPath() : [ev.target]).slice(0, 4).map(function (n) { return (n.nodeName || "?") + (typeof n.className === "string" && n.className ? "." + n.className.trim().split(/\s+/).slice(0, 2).join(".") : ""); }); } catch (x) {}
+      console.log("[GoKwik OCC][diag] " + type.toUpperCase() + " at " + Math.round(performance.now()) + " ms · path=" + p.join(" > "));
+    }, true);
+  });
   var gkDiagClicks = 0;
   // Registered BEFORE the real handler, so it logs every tap (first 6) and what the page looked like at that moment.
   window.addEventListener("click", function (ev) {
@@ -414,6 +423,13 @@ try {
   if (window.navigation && window.navigation.addEventListener) {
     window.navigation.addEventListener("navigate", function (ev) {
       var u = (ev.destination && ev.destination.url) || "";
+      if (ev.hashChange) return;
+      try {
+        var se = ev.sourceElement;
+        console.warn("[GoKwik OCC][diag] NAVIGATE at " + Math.round(performance.now()) + " ms → " + u.slice(0, 80) + " · type=" + ev.navigationType +
+          " · userInitiated=" + ev.userInitiated + " · form=" + !!ev.formData + " · sourceElement=" +
+          (se ? se.nodeName + (typeof se.className === "string" && se.className ? "." + se.className.trim().split(/\s+/).slice(0, 3).join(".") : "") : "none (script-initiated)"));
+      } catch (x) {}
       if (/\/checkout(\?|$|\/)/.test(u)) {
         var res = [];
         try { res = performance.getEntriesByType("resource").map(function (r) { return r.name.split("?")[0].split("/").slice(-2).join("/"); }).filter(function (n) { return /gokwik|kwikpass|kp-|status/i.test(n); }); } catch (x) {}
