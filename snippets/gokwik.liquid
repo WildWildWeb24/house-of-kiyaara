@@ -85,6 +85,8 @@ const BUYNOW_LABEL             = "";
 const LOGO_URL                 = "";
 const LOGO_URL_ON_DARK         = "";
 window._gokwikLock             = false;
+// Hold early taps from the moment this script runs (not only after DOMContentLoaded). International flow activates after its country check.
+window.__gkOccActive           = !window.gokwikIntlFlow;
 
 const EXTERNAL_CHECKOUT_SELECTORS = [".shiprocket-headless[data-type=\"cart\"]",".shiprocket-headless[data-type=\"mini-cart\"]",".fastrr-checkout[data-type=\"cart\"]",".fastrr-checkout[data-type=\"mini-cart\"]",".sr-headless-checkout[data-type=\"cart\"]",".sr-headless-checkout[data-type=\"mini-cart\"]"];
 const EXTERNAL_BUYNOW_SELECTORS = [".shiprocket-headless[data-type=\"product\"]",".fastrr-checkout[data-type=\"product\"]",".sr-headless-checkout[data-type=\"product\"]"];
