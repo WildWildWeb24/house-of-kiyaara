@@ -246,6 +246,25 @@ function findElementByClassList(classList) {
   }
 }
 
+// ── DIAGNOSTICS (temporary): timeline + what was tapped ───────────────────────────────────────────────
+try {
+  console.log("[GoKwik OCC][diag] script running at " + Math.round(performance.now()) + " ms · readyState=" + document.readyState +
+    " · holdActive=" + window.__gkOccActive);
+  var gkDiagClicks = 0;
+  // Registered BEFORE the real handler, so it logs every tap (first 6) and what the page looked like at that moment.
+  window.addEventListener("click", function (ev) {
+    if (gkDiagClicks++ >= 6) return;
+    var path = [];
+    try { path = (ev.composedPath ? ev.composedPath() : [ev.target]).slice(0, 5).map(function (n) {
+      return (n.nodeName || "?") + (n.className && typeof n.className === "string" ? "." + n.className.trim().split(/\s+/).slice(0, 3).join(".") : "") +
+             (n.textContent && n.nodeName === "BUTTON" ? '["' + n.textContent.trim().slice(0, 24) + '"]' : "");
+    }); } catch (x) {}
+    console.log("[GoKwik OCC][diag] TAP at " + Math.round(performance.now()) + " ms · path=" + path.join(" > ") +
+      " · holdActive=" + window.__gkOccActive + " · sdk=" + !!window.gokwikSdk + " · statusDone=" + gkStatusReady() +
+      " · readyState=" + document.readyState + " · claimedButtons=" + document.querySelectorAll("." + UNIQUE_CLASS).length);
+  }, true);
+} catch (err) { /* diagnostics only */ }
+
 // ── LAYER 3 — CAPTURE-PHASE CLICK HANDLER ───────────────────────────────
 window.addEventListener("click", function gokwikClickCapture(e) {
   try {
@@ -270,6 +289,7 @@ window.addEventListener("click", function gokwikClickCapture(e) {
     if (!target && window.__gkOccActive) {
       const early = findEarlyTarget(e);
       if (early) {
+        console.log("[GoKwik OCC][diag] early tap held (" + early.type + ") at " + Math.round(performance.now()) + " ms");
         const clone = claimNow(early.node, early.type);
         e.preventDefault();
         e.stopPropagation();
@@ -1275,6 +1295,7 @@ async function _initWithCountryCheck() {
 
 // ── INIT ────────────────────────────────────────────────────────────────
 function init() {
+  console.log("[GoKwik OCC][diag] init() running at " + Math.round(performance.now()) + " ms · readyState=" + document.readyState);
   if (window.__GOKWIK_OCC_INIT__) return;
   window.__GOKWIK_OCC_INIT__ = true;
 
