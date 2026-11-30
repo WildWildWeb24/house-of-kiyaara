@@ -492,9 +492,14 @@ function gkReleasePrefetch(delayMs) {
 })();
 
 function gkStatusReady() {
-  if (window.__gkStatusDone) return true;
+  // GoKwik's onBuyNowClick sends the customer to the normal /checkout when its merchant-status call or the three
+  // KwikPass files (core, merchant-v2, app sdk) have not finished loading (seen on Slow 4G). So "ready" means all
+  // of them have a finished resource entry. (Cross-origin entries expose no status code, so presence is the signal.)
   try {
-    return performance.getEntriesByType("resource").some(function (en) { return /\/merchant\/status/.test(en.name); });
+    var names = performance.getEntriesByType("resource").map(function (en) { return en.name; });
+    var has = function (re) { return names.some(function (n) { return re.test(n); }); };
+    if (!window.__gkStatusDone && !has(/\/merchant\/status/)) return false;
+    return has(/kp-merchant-v2/) && has(/kwikpass-core-functions/) && has(/kp-shopify-app-sdk/);
   } catch (err) { return true; }
 }
 
@@ -711,6 +716,13 @@ async function executeFlow(btn, type, e) {
   // Hold until GoKwik's merchant-status call has returned too (see gkStatusReady), within the same overall wait.
   if (getGoKwikSdk()) await waitFor(gkStatusReady, Math.max(0, SDK_WAIT_MS - (Date.now() - tapStarted)));
   const sdk = getGoKwikSdk();
+  if (type === "buyNow" && !gkStatusReady()) {
+    gkDiag("warn", "[GoKwik OCC][diag] GoKwik/KwikPass not ready after " + (Date.now() - tapStarted) + " ms — controlled native checkout fallback");
+    if (btn.__gkLoaderTimeout) { clearTimeout(btn.__gkLoaderTimeout); btn.__gkLoaderTimeout = null; }
+    const fForm = getProductForm(btn);
+    await nativeBuyNowFallback(fForm);
+    return;
+  }
   console.log("[GoKwik OCC] executeFlow after waitForGoKwik — sdk=" + !!sdk + ", statusDone=" + gkStatusReady() +
     ", onBuyNowClick=" + typeof window.onBuyNowClick + ", waited " + (Date.now() - tapStarted) + " ms, page at " + Math.round(performance.now()) + " ms");
 
