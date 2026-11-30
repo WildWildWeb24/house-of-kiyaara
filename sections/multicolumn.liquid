@@ -107,15 +107,13 @@
       {% for block in column_blocks %}
         <div class="multicolumn-item standard-items-spacing p-gutter sm-p-0 text-align-{{ section.settings.alignment }}" {{ block.shopify_attributes }}>
           {% if block.settings.video != blank -%}
-            {%- assign lazy_video = false -%}
-            {%- if template.name == 'product' -%}{%- assign lazy_video = true -%}{%- endif -%}
             <div class="column-media br-img">
               {%- render 'video_new',
               video_default: block.settings.video,
               aspect_ratio: aspect_ratio,
               autoplay: block.settings.video_autoplay,
               controls: block.settings.video_controls,
-              lazy_autoplay: lazy_video -%}
+              product: product -%}
             </div>
           {% elsif block.settings.image != blank -%}
             <div class="column-media br-img">

@@ -13,7 +13,9 @@
   - controls: {Boolean} Show controls (optional)
   - autoplay: {Boolean} Autoplay video (optional)
   - in_modal: {Boolean} Whether the video is in a modal (optional)
-  - lazy_autoplay: {Boolean} Load nothing until the video scrolls into view (preload none), then autoplay (optional)
+  - product: {ProductDrop} The product the video belongs to (optional). Videos that come from the product's
+    custom.about_02 or custom.product_video metafield are lazy-loaded automatically (see below).
+  - lazy_autoplay: {Boolean} Force lazy loading: nothing downloads until the video scrolls into view (optional)
 
   Notes:
   - Controls not supported if video_mobile is provided. -> controls: false
@@ -32,6 +34,19 @@
   assign sizing_rule = sizing_rule | default: 'cover'
   assign aspect_ratio = aspect_ratio | default: 'natural'
   assign class = class | append: ' media media--video autoplay-video' | append: ' ' | append: sizing_rule | append: ' ' | append: aspect_ratio | strip
+
+  # Lazy loading is decided by the METAFIELD the video comes from: any video stored in one of these product
+  # metafields (custom.about_02 = "about" video, custom.product_video = "product description" video) gets
+  # preload none and starts only when it scrolls into view. To lazy-load another video metafield, add its key.
+  assign lazy_video_metafields = 'about_02,product_video' | split: ','
+  if lazy_autoplay != true and product != blank and video_default != blank
+    for lazy_key in lazy_video_metafields
+      assign lazy_mf = product.metafields.custom[lazy_key].value
+      if lazy_mf != blank and lazy_mf.id == video_default.id
+        assign lazy_autoplay = true
+      endif
+    endfor
+  endif
 
   # Force controls if autoplay is disabled
   unless autoplay
