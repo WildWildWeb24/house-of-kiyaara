@@ -388,6 +388,23 @@ try {
   }).observe({ type: "resource", buffered: true });
 } catch (err) { /* no PerformanceObserver: gkStatusReady() falls back to the entries list */ }
 
+// Diagnostics: any navigation to the normal Shopify /checkout is logged with the GoKwik state at that moment,
+// so a native-checkout landing can be traced (console, "Preserve log" on): who/why, and how far loading had got.
+try {
+  if (window.navigation && window.navigation.addEventListener) {
+    window.navigation.addEventListener("navigate", function (ev) {
+      var u = (ev.destination && ev.destination.url) || "";
+      if (/\/checkout(\?|$|\/)/.test(u)) {
+        var res = [];
+        try { res = performance.getEntriesByType("resource").map(function (r) { return r.name.split("?")[0].split("/").slice(-2).join("/"); }).filter(function (n) { return /gokwik|kwikpass|kp-|status/i.test(n); }); } catch (x) {}
+        console.warn("[GoKwik OCC][diag] navigating to /checkout at " + Math.round(performance.now()) + " ms · type=" + ev.navigationType +
+          " · sdk=" + !!window.gokwikSdk + " · onBuyNowClick=" + typeof window.onBuyNowClick + " · statusDone=" + gkStatusReady() +
+          " · readyState=" + document.readyState + " · gokwik files seen=" + res.join(", "));
+      }
+    });
+  }
+} catch (err) { /* diagnostics only */ }
+
 function gkStatusReady() {
   if (window.__gkStatusDone) return true;
   try {
@@ -608,7 +625,8 @@ async function executeFlow(btn, type, e) {
   // Hold until GoKwik's merchant-status call has returned too (see gkStatusReady), within the same overall wait.
   if (getGoKwikSdk()) await waitFor(gkStatusReady, Math.max(0, SDK_WAIT_MS - (Date.now() - tapStarted)));
   const sdk = getGoKwikSdk();
-  console.log("[GoKwik OCC] executeFlow after waitForGoKwik — sdk=" + !!sdk);
+  console.log("[GoKwik OCC] executeFlow after waitForGoKwik — sdk=" + !!sdk + ", statusDone=" + gkStatusReady() +
+    ", onBuyNowClick=" + typeof window.onBuyNowClick + ", waited " + (Date.now() - tapStarted) + " ms, page at " + Math.round(performance.now()) + " ms");
 
   try {
     // ── BUY NOW ───────────────────────────────────────────────────────
