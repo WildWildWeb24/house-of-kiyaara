@@ -374,6 +374,27 @@ function getGoKwikSdk() {
 }
 
 // ── SDK READINESS ───────────────────────────────────────────────────────
+// window.gokwikSdk appears early (~0.2 s), but GoKwik's own Buy Now / checkout handlers only work once their
+// merchant-status call (…/merchant/status) has returned (~1.5 s on a fast connection, much later on a slow one).
+// A tap before that makes GoKwik itself send the customer to the normal Shopify checkout. So "ready" means the
+// SDK object exists AND that status call has finished. The observer remembers it even if the browser's
+// resource-timing buffer fills up.
+window.__gkStatusDone = false;
+try {
+  new PerformanceObserver(function (list) {
+    list.getEntries().forEach(function (en) {
+      if (/\/merchant\/status/.test(en.name)) window.__gkStatusDone = true;
+    });
+  }).observe({ type: "resource", buffered: true });
+} catch (err) { /* no PerformanceObserver: gkStatusReady() falls back to the entries list */ }
+
+function gkStatusReady() {
+  if (window.__gkStatusDone) return true;
+  try {
+    return performance.getEntriesByType("resource").some(function (en) { return /\/merchant\/status/.test(en.name); });
+  } catch (err) { return true; }
+}
+
 function waitForGoKwik() {
   return new Promise((resolve) => {
     if (getGoKwikSdk()) return resolve();
@@ -582,7 +603,10 @@ function openGoKwikCheckout(sdk, closedModal, btn) {
 // ── EXECUTE FLOW ────────────────────────────────────────────────────────
 async function executeFlow(btn, type, e) {
   console.log("[GoKwik OCC] executeFlow — type=" + type + ", gokwikSdk ready=" + !!window.gokwikSdk);
+  const tapStarted = Date.now();
   await waitForGoKwik();
+  // Hold until GoKwik's merchant-status call has returned too (see gkStatusReady), within the same overall wait.
+  if (getGoKwikSdk()) await waitFor(gkStatusReady, Math.max(0, SDK_WAIT_MS - (Date.now() - tapStarted)));
   const sdk = getGoKwikSdk();
   console.log("[GoKwik OCC] executeFlow after waitForGoKwik — sdk=" + !!sdk);
 
