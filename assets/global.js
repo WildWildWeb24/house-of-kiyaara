@@ -762,7 +762,8 @@ class ResponsiveVideo {
 // Common: Autoplay videos play/pause observer
 class AutoplayVideosObserver {
   constructor() {
-    this.autoplayVideos = document.querySelectorAll('video[autoplay]');
+    // video[data-lazy-autoplay]: preload="none" videos (snippets/video_new.liquid); they download only when first played here
+    this.autoplayVideos = document.querySelectorAll('video[autoplay], video[data-lazy-autoplay]');
     this.observer = new IntersectionObserver(this.handleIntersection.bind(this), {
       threshold: 0.01
     });
@@ -775,7 +776,8 @@ class AutoplayVideosObserver {
   handleIntersection(entries) {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        entry.target.play();
+        const playPromise = entry.target.play();
+        if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(() => {});
       } else {
         entry.target.pause();
       }

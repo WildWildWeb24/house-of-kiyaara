@@ -13,6 +13,7 @@
   - controls: {Boolean} Show controls (optional)
   - autoplay: {Boolean} Autoplay video (optional)
   - in_modal: {Boolean} Whether the video is in a modal (optional)
+  - lazy_autoplay: {Boolean} Load nothing until the video scrolls into view (preload none), then autoplay (optional)
 
   Notes:
   - Controls not supported if video_mobile is provided. -> controls: false
@@ -49,6 +50,18 @@
   {% assign mobile_video_tag_source = video_mobile | video_tag: controls: false, autoplay: true, loop: true, muted: true | split: '<source ' | last | split: '>' | first | prepend: '<source data-mobile-video ' | append: ' media="(max-width: 767px)"><source data-default-video ' %}
 
   {{ video_default_tag |  replace: '<source ', mobile_video_tag_source | replace: '<img ', '<img loading="lazy" ' }}
+{%- elsif video_default != blank and lazy_autoplay -%}
+  {%- comment -%}
+    Lazy video: preload="none" and no autoplay attribute, so nothing downloads on page load (the autoplay
+    attribute would make the browser fetch the file straight away). When autoplay was requested, the
+    data-lazy-autoplay attribute lets AutoplayVideosObserver (assets/global.js) start the video only once it
+    scrolls into view. The poster image shows until then.
+  {%- endcomment -%}
+  {%- assign lazy_video_tag = video_default | video_tag: image_size: image_size, controls: controls, autoplay: false, loop: true, muted: true, preload: 'none', class: class, controlslist: 'nodownload noremoteplayback' -%}
+  {%- if autoplay -%}
+    {%- assign lazy_video_tag = lazy_video_tag | replace: '<video ', '<video data-lazy-autoplay ' -%}
+  {%- endif -%}
+  {{ lazy_video_tag | replace: '<img ', '<img loading="lazy" ' }}
 {%- elsif video_default != blank -%}
   {{ video_default | video_tag: image_size: image_size, controls: controls, autoplay: autoplay, loop: true, muted: true, class: class, controlslist: 'nodownload noremoteplayback' | replace: '<img ', '<img loading="lazy" ' }}
 {%- else -%}

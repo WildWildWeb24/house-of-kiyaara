@@ -59,11 +59,14 @@
       {%- if media_block.settings.media_link -%}<a class="media-link" href="{{ media_block.settings.media_link }}">{%- endif -%}
         {% case media_block.settings.media_toggle -%}
           {%- when 'show_video' -%}
+            {%- assign lazy_video = false -%}
+            {%- if template.name == 'product' -%}{%- assign lazy_video = true -%}{%- endif -%}
             {%- render 'video_new',
               video_default: media_block.settings.video,
               aspect_ratio: media_block.settings.media_aspect_ratio,
               controls: media_block.settings.video_controls,
-              autoplay: media_block.settings.video_autoplay
+              autoplay: media_block.settings.video_autoplay,
+              lazy_autoplay: lazy_video
             -%}
           {% else %}
             {%- render 'picture',
