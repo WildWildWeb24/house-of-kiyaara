@@ -67,12 +67,23 @@ const EXTERNAL_CLASSES         = ["cf-occ-btn"];
 const BUTTON_TYPES             = ["BUTTON", "A", "INPUT"];
 const CHECKOUT_TEXT            = ["checkout","placeorder","paynow","proceedtopay","proceedtobuy","completeorder","completepurchase","confirmorder","makepayment"];
 const BUYNOW_TEXT              = ["buynow","buyitnow","purchasenow","getitnow","instantbuy"];
-const LOADER_TIME              = 6000;
+// SDK_WAIT_MS: how long a tap waits for the GoKwik SDK before falling back to the normal Shopify checkout.
+// The SDK is a chain (merchant.integration.js -> gokwik-sdk.min.js + gokwik.js) and can take ~15 s on a slow
+// phone, so this was raised from 3 s. LOADER_TIME (safety reset of the "Processing..." state) must be longer.
+const SDK_WAIT_MS              = 20000;
+const LOADER_TIME              = 25000;
 // Claimed-button label + brand logo. Empty = keep the theme's own label / no logo.
 {% comment %} const CHECKOUT_LABEL           = "Order now with";
 const BUYNOW_LABEL             = "Buy Now with";
 const LOGO_URL                 = "https://pdp.gokwik.co/static/gokwik_button_logo2.png";
 const LOGO_URL_ON_DARK         = "https://pdp.gokwik.co/static/gokwik_button_logo.png"; {% endcomment %}
+// The four constants above are switched off (commented out), but decorateButton() / pickBrandLogoUrl() still read
+// them, which threw "ReferenceError: CHECKOUT_LABEL is not defined" on every claimed button (swallowed by the
+// try/catch in attach(), and it skipped the sold-out sync for Buy Now). Declared empty = no label change, no logo.
+const CHECKOUT_LABEL           = "";
+const BUYNOW_LABEL             = "";
+const LOGO_URL                 = "";
+const LOGO_URL_ON_DARK         = "";
 window._gokwikLock             = false;
 
 const EXTERNAL_CHECKOUT_SELECTORS = [".shiprocket-headless[data-type=\"cart\"]",".shiprocket-headless[data-type=\"mini-cart\"]",".fastrr-checkout[data-type=\"cart\"]",".fastrr-checkout[data-type=\"mini-cart\"]",".sr-headless-checkout[data-type=\"cart\"]",".sr-headless-checkout[data-type=\"mini-cart\"]"];
@@ -251,6 +262,25 @@ window.addEventListener("click", function gokwikClickCapture(e) {
       target = e.target.closest("." + UNIQUE_CLASS);
     }
 
+    // EARLY TAP: a checkout / Buy Now button that GoKwik has not claimed yet (page still loading, or the 500 ms
+    // scan has not reached it) would run the normal Shopify checkout. Claim it now and hold the tap until the
+    // SDK is ready (executeFlow waits up to SDK_WAIT_MS), so the customer ends up in GoKwik, not native checkout.
+    if (!target && window.__gkOccActive) {
+      const early = findEarlyTarget(e);
+      if (early) {
+        const clone = claimNow(early.node, early.type);
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        if (clone && !clone.classList.contains('gokwik-sold-out')) {
+          showLoader(clone);
+          clone.__gkLoaderTimeout = setTimeout(() => hideLoader(clone), LOADER_TIME);
+          executeFlow(clone, early.type, e);
+        }
+        return;
+      }
+    }
+
     if (
       target &&
       target.classList.contains(UNIQUE_CLASS) &&
@@ -346,16 +376,52 @@ function waitForGoKwik() {
   return new Promise((resolve) => {
     if (getGoKwikSdk()) return resolve();
     let done = false;
-    // Named handler so we can remove it on both resolution paths (prevents listener leak).
-    var handler = function () {
-      if (!done) { done = true; window.removeEventListener("gokwikLoaded", handler); resolve(); }
+    let poll = null;
+    let timer = null;
+    // Single exit: clears the listener, the poll and the timeout (prevents leaks), then resolves.
+    var finish = function () {
+      if (done) return;
+      done = true;
+      window.removeEventListener("gokwikLoaded", finish);
+      clearInterval(poll);
+      clearTimeout(timer);
+      resolve();
     };
-    window.addEventListener("gokwikLoaded", handler);
-    // 3 s is plenty — beyond this the SDK is not coming and we proceed without it.
-    setTimeout(function () {
-      if (!done) { done = true; window.removeEventListener("gokwikLoaded", handler); resolve(); }
-    }, 3000);
+    window.addEventListener("gokwikLoaded", finish);
+    // Poll as well as listening for the event: the SDK global can appear without the event reaching us.
+    poll = setInterval(function () { if (getGoKwikSdk()) finish(); }, 100);
+    // After SDK_WAIT_MS the SDK is not coming; the caller falls back to the normal checkout.
+    timer = setTimeout(finish, SDK_WAIT_MS);
   });
+}
+
+// Resolves true as soon as cond() is truthy, or false after ms.
+function waitFor(cond, ms) {
+  return new Promise((resolve) => {
+    if (cond()) return resolve(true);
+    var started = Date.now();
+    var iv = setInterval(function () {
+      if (cond()) { clearInterval(iv); resolve(true); }
+      else if (Date.now() - started >= ms) { clearInterval(iv); resolve(false); }
+    }, 100);
+  });
+}
+
+// Normal Shopify "Buy it now": add the product, then go to the standard checkout. Only used when the GoKwik
+// SDK never became ready, so the customer is not left with a button that does nothing.
+async function nativeBuyNowFallback(form) {
+  try {
+    if (form) {
+      await fetch("/cart/add.js", {
+        method: "POST",
+        body: new FormData(form),
+        headers: { "Accept": "application/json", "X-Requested-With": "XMLHttpRequest" }
+      });
+    }
+  } catch (err) {
+    console.warn("[GoKwik OCC] native Buy Now fallback: add to cart failed", err);
+  }
+  window.location.href = "/checkout";
 }
 
 // ── PRODUCT MODAL CLOSE ─────────────────────────────────────────────────
@@ -535,8 +601,8 @@ async function executeFlow(btn, type, e) {
           const modalClosed = closeOpenProductModal();
           openGoKwikCheckout(sdk, modalClosed, btn);
         } else {
-          console.warn("[GoKwik OCC] SDK unavailable — cannot open GoKwik checkout");
-          hideLoader(btn);
+          console.warn("[GoKwik OCC] SDK not ready after " + SDK_WAIT_MS + " ms — falling back to native checkout");
+          window.location.href = "/checkout";
         }
         return;
       }
@@ -544,6 +610,11 @@ async function executeFlow(btn, type, e) {
       const quantity =
         parseInt(formData.get("quantity")) ||
         parseInt(form.querySelector("[name='quantity']")?.value) || 1;
+
+      // onBuyNowClick comes from the SDK's gokwik.js, which can land just after window.gokwikSdk does.
+      if (typeof onBuyNowClick !== 'function') {
+        await waitFor(() => typeof onBuyNowClick === 'function', 3000);
+      }
 
       if (typeof onBuyNowClick === 'function') {
         // Cancel the blind safety-net timeout; hideLoader called below after SDK trigger.
@@ -562,8 +633,9 @@ async function executeFlow(btn, type, e) {
         return;
       }
 
-      console.warn("[GoKwik OCC] onBuyNowClick unavailable — GoKwik SDK may not have loaded");
-      hideLoader(btn);
+      console.warn("[GoKwik OCC] onBuyNowClick unavailable — GoKwik SDK did not load; falling back to native checkout");
+      if (btn.__gkLoaderTimeout) { clearTimeout(btn.__gkLoaderTimeout); btn.__gkLoaderTimeout = null; }
+      await nativeBuyNowFallback(form);
       return;
     }
 
@@ -928,6 +1000,53 @@ function attach(node) {
   }
 }
 
+// ── EARLY TAP SUPPORT ───────────────────────────────────────────────────
+// Finds the checkout / Buy Now button under a click that GoKwik has not claimed yet. Same detection rules as attach().
+function findEarlyTarget(e) {
+  var cfg  = window.gkBtnConfig || {};
+  var path = (e.composedPath && e.composedPath()) || [e.target];
+  for (var i = 0; i < path.length; i++) {
+    var n = path[i];
+    if (!n || !n.nodeName || !BUTTON_TYPES.includes(n.nodeName)) continue;
+    if (n.dataset && n.dataset.gokwikProcessed) return null;
+    var text  = normalize(n.textContent);
+    var value = normalize(n.value);
+    var isNamedCheckout = n.getAttribute && n.getAttribute('name') === 'checkout';
+    if (cfg.checkoutEnabled !== false && (isNamedCheckout || CHECKOUT_TEXT.some(t => text.includes(t) || value.includes(t)))) {
+      return { node: n, type: 'checkout' };
+    }
+    if (cfg.buyNowEnabled !== false && BUYNOW_TEXT.some(t => text.includes(t) || value.includes(t))) {
+      if (n.nodeName === 'A') {
+        var href = (n.getAttribute('href') || '').trim().toLowerCase();
+        var isNavLink = href && href !== '#' && !href.startsWith('javascript:') &&
+                        (href.includes('/products/') || href.includes('/collections/')) &&
+                        !href.includes('/cart') && !href.includes('/checkout');
+        if (isNavLink) return null;
+      }
+      return { node: n, type: 'buyNow' };
+    }
+  }
+  return null;
+}
+
+// Claims a button immediately (what attach() does on the next scan) and returns the GoKwik button.
+function claimNow(node, type) {
+  try {
+    var clone = replaceButton(node, type);
+    if (!clone) return null;
+    try { decorateButton(clone); } catch (err) { console.warn('[GoKwik OCC] decorateButton failed', err); }
+    if (type === 'buyNow') {
+      var addToCartBtn = findAddToCartBtn(clone);
+      applySoldOutState(clone, addToCartBtn);
+      watchSoldOutState(clone, addToCartBtn);
+    }
+    return clone;
+  } catch (err) {
+    console.error('[GoKwik OCC] claimNow error', err);
+    return null;
+  }
+}
+
 // ── EXTERNAL NODE CLAIM ─────────────────────────────────────────────────
 function claimExternalNode(el, type) {
   try {
@@ -1103,6 +1222,7 @@ async function _initWithCountryCheck() {
   } catch (err) {
     console.warn("GoKwik: Country check failed, defaulting to OCC", err);
   }
+  window.__gkOccActive = true;
   scanAll();
   observe();
   startOwnershipSweep();
@@ -1115,6 +1235,7 @@ function init() {
   window.__GOKWIK_OCC_INIT__ = true;
 
   if (!window.gokwikIntlFlow) {
+    window.__gkOccActive = true;
     scanAll();
     observe();
     startOwnershipSweep();
