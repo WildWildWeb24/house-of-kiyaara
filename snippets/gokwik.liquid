@@ -90,6 +90,18 @@ window._gokwikLock             = false;
 // Hold early taps from the moment this script runs (not only after DOMContentLoaded). International flow activates after its country check.
 window.__gkOccActive           = !window.gokwikIntlFlow;
 
+// Diagnostics (temporary): every diag line is also written to sessionStorage ("gkDiagLog"), which survives the
+// page navigating away. Read it on the next page with:  copy(sessionStorage.getItem('gkDiagLog'))
+function gkDiag(level, msg) {
+  try { console[level](msg); } catch (e) {}
+  try {
+    var arr = JSON.parse(sessionStorage.getItem("gkDiagLog") || "[]");
+    arr.push(location.pathname.slice(0, 40) + " | " + msg.replace("[GoKwik OCC][diag] ", ""));
+    if (arr.length > 150) arr = arr.slice(arr.length - 150);
+    sessionStorage.setItem("gkDiagLog", JSON.stringify(arr));
+  } catch (e) {}
+}
+
 const EXTERNAL_CHECKOUT_SELECTORS = [".shiprocket-headless[data-type=\"cart\"]",".shiprocket-headless[data-type=\"mini-cart\"]",".fastrr-checkout[data-type=\"cart\"]",".fastrr-checkout[data-type=\"mini-cart\"]",".sr-headless-checkout[data-type=\"cart\"]",".sr-headless-checkout[data-type=\"mini-cart\"]"];
 const EXTERNAL_BUYNOW_SELECTORS = [".shiprocket-headless[data-type=\"product\"]",".fastrr-checkout[data-type=\"product\"]",".sr-headless-checkout[data-type=\"product\"]"];
 
@@ -250,17 +262,32 @@ function findElementByClassList(classList) {
 
 // ── DIAGNOSTICS (temporary): timeline + what was tapped ───────────────────────────────────────────────
 try {
-  console.log("[GoKwik OCC][diag] script running at " + Math.round(performance.now()) + " ms · readyState=" + document.readyState +
+  gkDiag("log", "[GoKwik OCC][diag] script running at " + Math.round(performance.now()) + " ms · readyState=" + document.readyState +
     " · holdActive=" + window.__gkOccActive);
   var gkDiagLow = 0;
-  ["pointerdown", "pointerup", "touchend", "submit"].forEach(function (type) {
+  ["pointerdown", "pointerup", "touchstart", "touchend", "mousedown", "keydown", "submit", "beforeunload", "pagehide"].forEach(function (type) {
     window.addEventListener(type, function (ev) {
-      if (gkDiagLow++ >= 10) return;
+      if (gkDiagLow++ >= 40) return;
       var p = [];
       try { p = (ev.composedPath ? ev.composedPath() : [ev.target]).slice(0, 4).map(function (n) { return (n.nodeName || "?") + (typeof n.className === "string" && n.className ? "." + n.className.trim().split(/\s+/).slice(0, 2).join(".") : ""); }); } catch (x) {}
-      console.log("[GoKwik OCC][diag] " + type.toUpperCase() + " at " + Math.round(performance.now()) + " ms · path=" + p.join(" > "));
+      gkDiag("log", "[GoKwik OCC][diag] " + type.toUpperCase() + " at " + Math.round(performance.now()) + " ms · path=" + p.join(" > "));
     }, true);
   });
+  document.addEventListener("DOMContentLoaded", function () { gkDiag("log", "[GoKwik OCC][diag] DOMContentLoaded at " + Math.round(performance.now()) + " ms"); });
+  window.addEventListener("load", function () { gkDiag("log", "[GoKwik OCC][diag] window load at " + Math.round(performance.now()) + " ms"); });
+  // requests to /cart/* and /checkout* (what Shopify's own Buy It Now does) and who made them
+  try {
+    var gkOrigFetch = window.fetch;
+    window.fetch = function (u) {
+      try { var url = typeof u === "string" ? u : (u && u.url) || ""; if (/\/cart\/|\/checkout/.test(url)) gkDiag("log", "[GoKwik OCC][diag] fetch " + url.slice(0, 70) + " at " + Math.round(performance.now()) + " ms"); } catch (x) {}
+      return gkOrigFetch.apply(this, arguments);
+    };
+    var gkOrigOpen = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (m, u) {
+      try { if (/\/cart\/|\/checkout/.test(String(u))) gkDiag("log", "[GoKwik OCC][diag] xhr " + m + " " + String(u).slice(0, 70) + " at " + Math.round(performance.now()) + " ms"); } catch (x) {}
+      return gkOrigOpen.apply(this, arguments);
+    };
+  } catch (err) {}
   var gkDiagClicks = 0;
   // Registered BEFORE the real handler, so it logs every tap (first 6) and what the page looked like at that moment.
   window.addEventListener("click", function (ev) {
@@ -270,7 +297,7 @@ try {
       return (n.nodeName || "?") + (n.className && typeof n.className === "string" ? "." + n.className.trim().split(/\s+/).slice(0, 3).join(".") : "") +
              (n.textContent && n.nodeName === "BUTTON" ? '["' + n.textContent.trim().slice(0, 24) + '"]' : "");
     }); } catch (x) {}
-    console.log("[GoKwik OCC][diag] TAP at " + Math.round(performance.now()) + " ms · path=" + path.join(" > ") +
+    gkDiag("log", "[GoKwik OCC][diag] TAP at " + Math.round(performance.now()) + " ms · path=" + path.join(" > ") +
       " · holdActive=" + window.__gkOccActive + " · sdk=" + !!window.gokwikSdk + " · statusDone=" + gkStatusReady() +
       " · readyState=" + document.readyState + " · claimedButtons=" + document.querySelectorAll("." + UNIQUE_CLASS).length);
   }, true);
@@ -300,7 +327,7 @@ window.addEventListener("click", function gokwikClickCapture(e) {
     if (!target && window.__gkOccActive) {
       const early = findEarlyTarget(e);
       if (early) {
-        console.log("[GoKwik OCC][diag] early tap held (" + early.type + ") at " + Math.round(performance.now()) + " ms");
+        gkDiag("log", "[GoKwik OCC][diag] early tap held (" + early.type + ") at " + Math.round(performance.now()) + " ms");
         const clone = claimNow(early.node, early.type);
         e.preventDefault();
         e.stopPropagation();
@@ -428,14 +455,14 @@ try {
       if (ev.hashChange) return;
       try {
         var se = ev.sourceElement;
-        console.warn("[GoKwik OCC][diag] NAVIGATE at " + Math.round(performance.now()) + " ms → " + u.slice(0, 80) + " · type=" + ev.navigationType +
+        gkDiag("warn", "[GoKwik OCC][diag] NAVIGATE at " + Math.round(performance.now()) + " ms → " + u.slice(0, 80) + " · type=" + ev.navigationType +
           " · userInitiated=" + ev.userInitiated + " · form=" + !!ev.formData + " · sourceElement=" +
           (se ? se.nodeName + (typeof se.className === "string" && se.className ? "." + se.className.trim().split(/\s+/).slice(0, 3).join(".") : "") : "none (script-initiated)"));
       } catch (x) {}
       if (/\/checkout(\?|$|\/)/.test(u)) {
         var res = [];
         try { res = performance.getEntriesByType("resource").map(function (r) { return r.name.split("?")[0].split("/").slice(-2).join("/"); }).filter(function (n) { return /gokwik|kwikpass|kp-|status/i.test(n); }); } catch (x) {}
-        console.warn("[GoKwik OCC][diag] navigating to /checkout at " + Math.round(performance.now()) + " ms · type=" + ev.navigationType +
+        gkDiag("warn", "[GoKwik OCC][diag] navigating to /checkout at " + Math.round(performance.now()) + " ms · type=" + ev.navigationType +
           " · sdk=" + !!window.gokwikSdk + " · onBuyNowClick=" + typeof window.onBuyNowClick + " · statusDone=" + gkStatusReady() +
           " · readyState=" + document.readyState + " · gokwik files seen=" + res.join(", "));
       }
@@ -1336,7 +1363,7 @@ async function _initWithCountryCheck() {
 
 // ── INIT ────────────────────────────────────────────────────────────────
 function init() {
-  console.log("[GoKwik OCC][diag] init() running at " + Math.round(performance.now()) + " ms · readyState=" + document.readyState);
+  gkDiag("log", "[GoKwik OCC][diag] init() running at " + Math.round(performance.now()) + " ms · readyState=" + document.readyState);
   if (window.__GOKWIK_OCC_INIT__) return;
   window.__GOKWIK_OCC_INIT__ = true;
 
