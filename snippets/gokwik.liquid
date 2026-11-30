@@ -3,6 +3,8 @@
 .gk-btn-wrap{display:flex;flex-direction:column;width:100%;}
 .gk-banner{background:#22c55e;color:#fff;font-size:12px;font-weight:600;padding:5px 10px;text-align:center;border-radius:4px 4px 0 0;letter-spacing:.02em;}
 .gokwik-marge{display:flex!important;align-items:center!important;justify-content:center!important;}
+/* Not ready yet (GoKwik still loading): buttons look busy; a tap is still accepted and held until GoKwik is ready. */
+.gk-wait .gokwik-marge{opacity:.65;cursor:progress;transition:opacity .2s;}
 .gk-inner{display:inline-flex;align-items:center;justify-content:center;gap:10px;pointer-events:none;max-width:100%;}
 .gk-text-block {
 display: inline-flex;
@@ -440,6 +442,27 @@ try {
     });
   }
 } catch (err) { /* diagnostics only */ }
+
+// Ready = SDK object + Buy Now handler + merchant-status call all present. While not ready the page carries the
+// class "gk-wait" (buttons look busy). Once ready the class is removed and Shopify's held checkout prefetch is released.
+function gkIsReady() {
+  return !!getGoKwikSdk() && typeof window.onBuyNowClick === "function" && gkStatusReady();
+}
+function gkReleasePrefetch(delayMs) {
+  setTimeout(function () { try { if (window.__gkReleaseCheckoutPrefetch) window.__gkReleaseCheckoutPrefetch(); } catch (e) {} }, delayMs || 0);
+}
+(function () {
+  var started = Date.now();
+  document.documentElement.classList.add("gk-wait");
+  var iv = setInterval(function () {
+    var ready = gkIsReady();
+    if (ready || Date.now() - started > SDK_WAIT_MS + 2000) {
+      clearInterval(iv);
+      document.documentElement.classList.remove("gk-wait");
+      if (ready) gkReleasePrefetch(1500); // let GoKwik finish its own first requests before the native-checkout prefetch starts
+    }
+  }, 200);
+})();
 
 function gkStatusReady() {
   if (window.__gkStatusDone) return true;
@@ -1297,6 +1320,8 @@ async function _initWithCountryCheck() {
     const data = await res.json();
     if (data?.detected_values?.country_name !== "India") {
       console.log("GoKwik OCC: International user — skipping injection.");
+      document.documentElement.classList.remove("gk-wait");
+      gkReleasePrefetch(0);
       return;
     }
   } catch (err) {

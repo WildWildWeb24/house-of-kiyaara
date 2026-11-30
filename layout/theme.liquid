@@ -150,6 +150,37 @@
       <script type="text/javascript" src="{{ 'component-quick-buy.js' | asset_url }}" defer></script>
     {% endif -%}
 
+    {%- comment -%}
+      Hold back Shopify's native-checkout prefetch (~190 files from /cdn/shopifycloud/checkout-web/, added one after
+      another by /checkouts/internal/preloads.js). The checkout here is GoKwik, and on slow connections those files
+      compete with GoKwik's own scripts. Must run BEFORE content_for_header (preloads.js is async and lives in it).
+      snippets/gokwik.liquid calls window.__gkReleaseCheckoutPrefetch() once GoKwik is ready; this script also
+      releases on its own after 30 s, so the native checkout is never left without its prefetch if GoKwik fails.
+      The wrapper stays in place after release (it just passes everything through) so other scripts that wrap
+      appendChild are never un-wrapped.
+    {%- endcomment -%}
+    <script>
+    (function () {
+      try {
+        var held = true, queue = [], origAppend = Node.prototype.appendChild;
+        var isCheckoutPrefetch = function (n) {
+          return !!n && n.nodeName === 'LINK' && /prefetch|preload/.test(n.rel || '') &&
+                 (n.href || '').indexOf('/cdn/shopifycloud/checkout-web/') > -1;
+        };
+        Node.prototype.appendChild = function (n) {
+          if (held && isCheckoutPrefetch(n)) { queue.push([this, n]); return n; }
+          return origAppend.apply(this, arguments);
+        };
+        window.__gkReleaseCheckoutPrefetch = function () {
+          if (!held) return;
+          held = false;
+          queue.splice(0).forEach(function (pair) { try { origAppend.call(pair[0], pair[1]); } catch (e) {} });
+        };
+        setTimeout(window.__gkReleaseCheckoutPrefetch, 30000);
+      } catch (e) { /* never break the page */ }
+    })();
+    </script>
+
     {{ content_for_header }}
 
     {%- comment -%} Everything else, e.g. SEO metas etc. below here {%- endcomment -%}
