@@ -657,6 +657,71 @@
             "padding_bottom": 24
           }
         },
+        "video_gfijik": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/Green Clutch.mp4",
+            "media_link": "",
+            "title": "",
+            "button_label": "Button label",
+            "button_style": "primary",
+            "color_scheme": "default",
+            "overlay_opacity": 25,
+            "content_alignment": "v-bottom h-left"
+          }
+        },
+        "video_y9rWnz": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/Noa mustard.mp4",
+            "media_link": "",
+            "title": "",
+            "button_label": "Button label",
+            "button_style": "primary",
+            "color_scheme": "default",
+            "overlay_opacity": 25,
+            "content_alignment": "v-bottom h-left"
+          }
+        },
+        "video_b9Qxhm": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/Ila blue.mp4",
+            "media_link": "",
+            "title": "",
+            "button_label": "Button label",
+            "button_style": "primary",
+            "color_scheme": "default",
+            "overlay_opacity": 25,
+            "content_alignment": "v-bottom h-left"
+          }
+        },
+        "video_UVGmGh": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/Moonkiss White.mp4",
+            "media_link": "",
+            "title": "",
+            "button_label": "Button label",
+            "button_style": "primary",
+            "color_scheme": "default",
+            "overlay_opacity": 25,
+            "content_alignment": "v-bottom h-left"
+          }
+        },
+        "video_JGkgT6": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/Renata.mp4",
+            "media_link": "",
+            "title": "",
+            "button_label": "Button label",
+            "button_style": "primary",
+            "color_scheme": "default",
+            "overlay_opacity": 25,
+            "content_alignment": "v-bottom h-left"
+          }
+        },
         "video_ftwpjt": {
           "type": "video",
           "settings": {
@@ -744,6 +809,11 @@
       },
       "block_order": [
         "custom_spacing_gPrhqT",
+        "video_gfijik",
+        "video_y9rWnz",
+        "video_b9Qxhm",
+        "video_UVGmGh",
+        "video_JGkgT6",
         "video_ftwpjt",
         "video_X7PfTP",
         "video_DE3Uhi",
