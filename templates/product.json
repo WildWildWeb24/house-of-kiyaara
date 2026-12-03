@@ -351,6 +351,7 @@
         "collapsible_tab_h3cbtP": {
           "type": "collapsible_tab",
           "name": "Style The Bag",
+          "disabled": true,
           "settings": {
             "title": "Style The Bag",
             "content": "<p>{{ product.metafields.custom.style_bag_description | metafield_tag }}</p>",
