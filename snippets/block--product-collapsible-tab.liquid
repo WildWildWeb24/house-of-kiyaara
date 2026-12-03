@@ -19,6 +19,16 @@
 {%- if tab_content_text != blank or block.settings.page.content != blank -%}
   {%- assign tab_has_value = true -%}
 {%- endif -%}
+{%- comment -%}
+  2026-12-03 Style The Bag only: its text setting is empty (title/description now live in custom_liquid and
+  show only with their image), so this tab is shown when its custom_liquid outputs an image.
+{%- endcomment -%}
+{%- if tab_has_value == false and block.settings.title == 'Style The Bag' -%}
+  {%- capture stb_tab_output -%}{{ block.settings.custom_liquid }}{%- endcapture -%}
+  {%- if stb_tab_output contains '<img' -%}
+    {%- assign tab_has_value = true -%}
+  {%- endif -%}
+{%- endif -%}
 
 {% if tab_has_value %}
   {%- assign collapsible_id = 'Details-' | append: block.id | append: '-' | append: section.id -%}
