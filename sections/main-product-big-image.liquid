@@ -417,7 +417,19 @@
   if section.settings.open_as_drawer
     assign collapsible_blocks = section.blocks | where: 'type', 'collapsible_tab'
     for block in collapsible_blocks
-      if block.settings.content != empty or block.settings.page.content != blank
+      # 2026-12-04 OLD (kept for rollback): if block.settings.content != empty or block.settings.page.content != blank
+      # Style The Bag has an empty text setting (its titles/descriptions live in custom_liquid), so its drawer is
+      # also rendered when its custom_liquid outputs an image. Matches the button rule in block--product-collapsible-tab.
+      assign stb_drawer_has_image = false
+      if block.settings.title == 'Style The Bag'
+        capture stb_drawer_output
+          echo block.settings.custom_liquid
+        endcapture
+        if stb_drawer_output contains '<img'
+          assign stb_drawer_has_image = true
+        endif
+      endif
+      if block.settings.content != empty or block.settings.page.content != blank or stb_drawer_has_image
         assign collapsible_id = 'Details-' | append: block.id | append: '-' | append: section.id
         assign size_multipliers = block.settings.size_multiplier | append: ' ' | append: block.settings.sm_size_multiplier
         render 'drawer-tabs', drawer_id: collapsible_id, title: block.settings.title, text: block.settings.content, page: block.settings.page, custom_liquid: block.settings.custom_liquid, size_multipliers: size_multipliers
