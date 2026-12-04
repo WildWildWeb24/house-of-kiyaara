@@ -99,6 +99,24 @@
     "multicolumn_P39AXY": {
       "type": "multicolumn",
       "blocks": {
+        "column_X7rXFD": {
+          "type": "column",
+          "settings": {
+            "press_date": "November 2026",
+            "press_logo": "shopify://shop_images/WPJ-Transparent-1-e1596312724699.png",
+            "image": "shopify://shop_images/image_91.png",
+            "video_autoplay": true,
+            "video_controls": false,
+            "title": "House of Kiyaara · Luner Cylindrical Crossbody Bag, Blue Ombre",
+            "text": "<p>he most interesting colour on this blue bag is the coppery flash across its middle. It fades into deep petrol at the rounded ends, which gives you two colours to dress around. For Zaenab Imaduddin’s little vegan leather barrel bag, our pick is dark indigo denim and a tobacco suede jacket. The strap adjusts over the jacket, and there’s a separate zipped pocket inside for your keys.</p>",
+            "button_label": "View Post",
+            "button_link": "https://www.instagram.com/p/DgUxsnDny-J/?img_index=10&hvrq=cDhvaXMxYTFsZ2g%3D",
+            "button_style": "link",
+            "button_2_label": "",
+            "button_2_link": "",
+            "button_2_style": ""
+          }
+        },
         "column_49JzFq": {
           "type": "column",
           "settings": {
@@ -173,6 +191,7 @@
         }
       },
       "block_order": [
+        "column_X7rXFD",
         "column_49JzFq",
         "column_m7AePw",
         "column_rN8N8a",
