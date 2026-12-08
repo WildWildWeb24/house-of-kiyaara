@@ -94,11 +94,7 @@
               {% elsif media.type == 'video' %}
                 {% comment %}TODO{% endcomment %}
               {% endif %}
-              {% if media_alt %}
-              <div class="media-alt flex center-center size--nano">
-                <span>{{ media_alt }}</span>
-              </div>
-              {% endif %}
+              {%- comment -%} 2026-12-08: alt-text caption under each gallery image removed (alt stays on the image). {%- endcomment -%}
             </div>
             {%- assign current_item = current_item | plus: 1 -%}
           {%- endfor -%}
