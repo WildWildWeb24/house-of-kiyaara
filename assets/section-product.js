@@ -1,35 +1,18 @@
 if (!customElements.get('product-buy-bar')) {
   class ProductBuyBar extends HTMLElement {
-    constructor() {
-      "use strict";
-      super();
+    connectedCallback() {
+      // Sticky add-to-cart bar is always visible on the PDP (no scroll trigger).
+      this.classList.add("show");
 
-      let classes = { show: "show" };
-      let mainProductForm = document.querySelector(".product-form");
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              // In view -> Hide bar
-              this.classList.remove(classes.show);
-            } else if (window.scrollY > 200) {
-              // Out of view AND scrolled a little from top -> Show bar
-              this.classList.add(classes.show);
-            }
-          });
-        },
-        { threshold: 0.25 }
-      );
-
-      observer.observe(mainProductForm);
-
-      // This script is loaded in product-template.liquid --> Footer observer after DOM ready
-      document.addEventListener("DOMContentLoaded", function () {
-        let siteFooter = document.querySelector("footer.footer");
-        if (!siteFooter) return;
-        observer.observe(siteFooter);
-      });
+      // Expose the bar's height so the footer can keep its content clear of it.
+      const setHeight = () =>
+        document.documentElement.style.setProperty("--product-buy-bar-height", this.offsetHeight + "px");
+      if ("ResizeObserver" in window) {
+        if (!this._heightObserver) this._heightObserver = new ResizeObserver(setHeight);
+        this._heightObserver.observe(this);
+      } else {
+        window.addEventListener("load", setHeight);
+      }
     }
   }
   customElements.define('product-buy-bar', ProductBuyBar);

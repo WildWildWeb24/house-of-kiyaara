@@ -59,3 +59,8 @@
     width: 60px;
   }
 }
+
+/* Bar is always visible: keep the page bottom (footer) clear of it */
+body:has(product-buy-bar.show) footer.footer {
+  padding-bottom: var(--product-buy-bar-height, 110px);
+}
