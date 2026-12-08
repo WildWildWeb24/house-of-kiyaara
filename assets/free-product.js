@@ -87,6 +87,7 @@
   }
 
   function ensureCartCompareAtPrices(cart) {
+    return; // HOK 2026-12-07: compare-at prices were only needed for Razorpay; skip the extra product requests.
     if (!cart || !Array.isArray(cart.items)) return;
     cart.items.forEach(function (item) {
       var vid = Number(item.variant_id || item.id);
@@ -139,6 +140,7 @@
   }
 
   function enrichCartForRazorpay(cart) {
+    return cart; // HOK 2026-12-07: Razorpay retired. This ran on every cart read and fetched product data with blocking requests (froze the page ~0.6 s per product).
     if (!cart || !Array.isArray(cart.items)) return cart;
     // Keep paid products at the top and free gifts below them
     cart.items.sort(function (a, b) {
@@ -233,6 +235,8 @@
   function getCart() {
     return fetch('/cart.js', { headers: mark({}) }).then(function (r) { return r.json(); }).then(function (c) {
       lastCart = c;
+      trackAddedOrder(c);
+      if (pendingWrites === 0) cartDirty = false;
       ensureCartCompareAtPrices(c);
       updateHeaderTracker(c);
       return c;
@@ -268,12 +272,33 @@
 
   function choiceKey(gift) { return 'freeProductChoice_' + gift.key; }
 
+  // Scarf colour choice (2026-12-07): the colour already in the cart wins, so several open tabs never fight over
+  // it. A swatch click is honoured straight away and also remembered (shared by all tabs, for 2 hours) for when the
+  // gift is added again later. Otherwise the first product (theme setting slot 1, now Sky Blue) is the default.
+  var pendingChoice = {};
+  function saveChoice(gift, variantId) {
+    pendingChoice[gift.key] = { v: variantId, t: Date.now() };
+    try { localStorage.setItem(choiceKey(gift), JSON.stringify({ v: variantId, t: Date.now() })); } catch (e) {}
+  }
+  function forgetChoice(gift) {
+    delete pendingChoice[gift.key];
+    try { localStorage.removeItem(choiceKey(gift)); } catch (e) {}
+    try { sessionStorage.removeItem(choiceKey(gift)); } catch (e) {}
+  }
+  function storedChoice(gift) {
+    try {
+      var s = JSON.parse(localStorage.getItem(choiceKey(gift)) || 'null');
+      if (s && Date.now() - Number(s.t) < 2 * 3600 * 1000 && gift.variantIds.indexOf(Number(s.v)) !== -1) return Number(s.v);
+    } catch (e) {}
+    return null;
+  }
   function chosenVariant(gift, lines) {
-    var stored = null;
-    try { stored = Number(sessionStorage.getItem(choiceKey(gift))); } catch (e) {}
-    if (gift.variantIds.indexOf(stored) !== -1) return stored;
-    if (lines.length && gift.variantIds.indexOf(lines[0].variant_id) !== -1) return lines[0].variant_id;
-    return gift.variantIds[0]; // first product is the default
+    var p = pendingChoice[gift.key];
+    if (p && Date.now() - p.t < 15000 && gift.variantIds.indexOf(p.v) !== -1) return p.v; // swatch just clicked
+    if (lines.length && gift.variantIds.indexOf(lines[0].variant_id) !== -1) return lines[0].variant_id; // keep the cart's colour
+    var s = storedChoice(gift);
+    if (s) return s;
+    return gift.variantIds[0]; // first product (slot 1) is the default
   }
 
   function itemFor(variantId) {
@@ -302,7 +327,7 @@
             if (res && !res.ok) {
               // forget a choice that can't be added so the default is used next time
               GIFTS.forEach(function (g) {
-                if (g.variantIds.indexOf(id) !== -1) { try { sessionStorage.removeItem(choiceKey(g)); } catch (e) {} }
+                if (g.variantIds.indexOf(id) !== -1) forgetChoice(g);
               });
             }
           });
@@ -326,6 +351,7 @@
   }
 
   function refreshCartUI() {
+    if (isQuiet()) { quietMissed = true; return Promise.resolve(); } // GoKwik is opening: later
     dbg('re-render cart (our refresh)');
     document.dispatchEvent(new CustomEvent('cart:refresh'));
 
@@ -399,10 +425,10 @@
 
     GIFTS.forEach(function (gift) {
       var lines = cart.items.filter(function (i) { return giftOf(i) === gift; });
-      // GoKwik (2026-11-17): gifts are DISPLAY ONLY in the cart (rendered by snippets/cart-free-gift-visual.liquid)
-      // and are added at the GoKwik checkout layer. So never add or keep a real gift line in the cart; any that
-      // exist (old carts, console) are removed so nothing but purchased products reaches checkout.
-      if (true) {
+      // 2026-12-04: real gift lines are back in the cart (all three tiers auto-added, scarf defaults to the first
+      // colour), so every checkout entry point carries them. GoKwik freebies must be OFF in the GoKwik dashboard.
+      // Not qualifying = remove any line of that gift.
+      if (!qualifies(gift, t)) {
         removes = removes.concat(lines);
         return;
       }
@@ -426,6 +452,7 @@
   }
 
   function sync() {
+    if (isQuiet()) { quietMissed = true; return; } // GoKwik is opening: later
     if (busy) { queued = true; return; }
     busy = true;
     getCart()
@@ -438,7 +465,7 @@
       .catch(function (err) { console.warn('[free-product] sync failed', err); })
       .finally(function () {
         busy = false;
-        if (queued) { queued = false; sync(); }
+        if (queued) { queued = false; sync(); } else { scheduleSort(); }
       });
   }
 
@@ -458,7 +485,7 @@
       })
       .catch(function (err) {
         console.warn('[free-product] swap failed, falling back to full sync', err);
-        GIFTS.forEach(function (g) { try { sessionStorage.removeItem(choiceKey(g)); } catch (e) {} });
+        GIFTS.forEach(forgetChoice);
         queued = true;
       })
       .finally(function () {
@@ -477,7 +504,7 @@
     var gift = null;
     GIFTS.forEach(function (g) { if (g.variantIds.indexOf(variantId) !== -1) gift = g; });
     if (!gift) return;
-    try { sessionStorage.setItem(choiceKey(gift), String(variantId)); } catch (err) {}
+    saveChoice(gift, variantId);
     // Instant visual feedback, before any network call
     var all = btn.parentNode.querySelectorAll('[data-gift-swatch]');
     for (var i = 0; i < all.length; i++) all[i].setAttribute('aria-pressed', all[i] === btn ? 'true' : 'false');
@@ -548,7 +575,23 @@
     }
     return true;
   }
+  // Header cart count (2026-12-07). The theme only updates [data-cart-count] on its own 'cart:update'
+  // event, so cart writes made here (Buy Now, gift add/remove, sorting) left it stale (e.g. 0 after Buy Now).
+  function syncCartCount(cart) {
+    if (!cart || typeof cart.item_count !== 'number') return;
+    var n = cart.item_count;
+    var blips = document.querySelectorAll('[data-cart-count]');
+    for (var i = 0; i < blips.length; i++) {
+      var b = blips[i];
+      if (String(b.textContent).trim() !== String(n)) b.textContent = n;
+      var btn = b.closest('.cart-button');
+      if (n === 0) { b.setAttribute('hidden', true); if (btn) btn.classList.remove('has-count-visible'); }
+      else { b.removeAttribute('hidden'); if (btn) btn.classList.add('has-count-visible'); }
+    }
+  }
   function updateHeaderTracker(cart) {
+    try { syncCartCount(cart); } catch (e) {}
+    if (isQuiet()) { quietMissed = true; return; } // GoKwik is opening: later
     var targets = liveTrackerTargets();
     if (!targets.length) return;
     if (cart === undefined) return; // page load: server-rendered markup is already correct
@@ -670,6 +713,7 @@
     }
     if (isCartWrite(url) && !isOwn) {
       pendingWrites++;
+      cartDirty = true;
       var isAdd = /\/cart\/add/.test(url);
       var settle = function () { pendingWrites = Math.max(0, pendingWrites - 1); };
       return promise.then(function (res) {
@@ -702,6 +746,7 @@
   var originalSend = XMLHttpRequest.prototype.send;
   XMLHttpRequest.prototype.send = function () {
     if (this.__freeProductCartWrite) {
+      cartDirty = true;
       var xhr = this;
       this.addEventListener('loadend', function () {
         var cart = null;
@@ -733,11 +778,366 @@
     }
   }, true);
   */
+  // --- Pre-checkout ordering (2026-12-04) ---
+  // Shopify lists cart lines, and so the order's lines, newest first and has no "reorder" call. Right before
+  // checkout the cart is cleared and re-added so the order reads: first paid item added, later paid items, then
+  // the free gifts (sticker, cards, scarf). Each add goes on top, so lines are re-added in reverse. The added
+  // order of paid lines is kept per line key in localStorage (a re-added line keeps its key). Properties (scarf
+  // colour), quantities, selling plans, note, attributes and cart codes are kept. Never rejects: on any error
+  // checkout goes ahead with the cart as it is. Used by snippets/gokwik.liquid (Buy Now + cart checkout).
+  var SEQ_KEY = 'hokLineSeq';
+  function readSeq() {
+    try { return JSON.parse(localStorage.getItem(SEQ_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function writeSeq(map) {
+    try { localStorage.setItem(SEQ_KEY, JSON.stringify(map)); } catch (e) {}
+  }
+  // Numbers every new paid line. New lines found together are numbered oldest first (the cart holds them
+  // newest first). Keys no longer in the cart are dropped.
+  function trackAddedOrder(cart) {
+    if (!cart || !Array.isArray(cart.items)) return;
+    var seq = readSeq();
+    var next = Number(seq.__next) || 1;
+    var fresh = {};
+    var paid = cart.items.filter(function (i) { return !isGiftItem(i); });
+    for (var i = paid.length - 1; i >= 0; i--) {
+      var k = paid[i].key;
+      if (seq[k]) { fresh[k] = seq[k]; } else { fresh[k] = next; next++; }
+    }
+    fresh.__next = next;
+    writeSeq(fresh);
+  }
+
+  function orderedForCheckout(cart, seq) {
+    var paid = [];
+    var gifts = [];
+    cart.items.forEach(function (it, idx) { (isGiftItem(it) ? gifts : paid).push({ it: it, idx: idx }); });
+    paid.sort(function (a, b) {
+      var sa = seq[a.it.key] || Infinity;
+      var sb = seq[b.it.key] || Infinity;
+      if (sa === sb) return b.idx - a.idx; // unknown lines: oldest (lowest in the cart) first
+      return sa < sb ? -1 : 1;
+    });
+    gifts.sort(function (a, b) {
+      var ga = GIFTS.indexOf(giftOf(a.it));
+      var gb = GIFTS.indexOf(giftOf(b.it));
+      return ga === gb ? a.idx - b.idx : ga - gb;
+    });
+    return paid.map(function (x) { return x.it; }).concat(gifts.map(function (x) { return x.it; }));
+  }
+
+  function sameKeys(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) { if (a[i].key !== b[i].key) return false; }
+    return true;
+  }
+
+  function lineToItem(l) {
+    var it = { id: l.variant_id, quantity: l.quantity };
+    if (l.properties && Object.keys(l.properties).length) it.properties = l.properties;
+    if (l.selling_plan_allocation && l.selling_plan_allocation.selling_plan) {
+      it.selling_plan = l.selling_plan_allocation.selling_plan.id;
+    }
+    return it;
+  }
+
+  function postJSON(url, body) {
+    return fetch(url, {
+      method: 'POST',
+      headers: mark({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(body)
+    });
+  }
+
+  function addOneByOne(addList) {
+    return addList.reduce(function (chain, item) {
+      return chain.then(function () {
+        return postJSON('/cart/add.js', { items: [item] }).then(function (res) {
+          if (!res.ok) console.warn('[free-product] re-add failed for variant', item.id, res.status);
+        });
+      });
+    }, Promise.resolve());
+  }
+
+  function rebuildCart(cart, wanted) {
+    var addList = wanted.slice().reverse().map(lineToItem);
+    var keep = {
+      note: cart.note || '',
+      attributes: cart.attributes || {},
+      codes: (cart.discount_codes || []).map(function (c) { return c.code; }).filter(Boolean)
+    };
+    var cleared = false;
+    return postJSON('/cart/clear.js', {})
+      .then(function (r) {
+        if (!r.ok) throw new Error('clear failed ' + r.status);
+        cleared = true;
+        return postJSON('/cart/add.js', { items: addList });
+      })
+      .then(function (r) {
+        return getCart().then(function (c) {
+          if (r.ok && sameKeys(c.items, wanted)) return c;
+          // One-request add failed or came back in another order: add one line at a time instead.
+          dbg('batch re-add not in order (ok=' + r.ok + '), re-adding one by one');
+          return postJSON('/cart/clear.js', {}).then(function () { return addOneByOne(addList); }).then(getCart);
+        });
+      })
+      .then(function (c) {
+        var restore = {};
+        if ((c.note || '') !== keep.note) restore.note = keep.note;
+        if (JSON.stringify(c.attributes || {}) !== JSON.stringify(keep.attributes)) restore.attributes = keep.attributes;
+        var nowCodes = (c.discount_codes || []).map(function (d) { return d.code; }).filter(Boolean);
+        if (keep.codes.length && keep.codes.join(',') !== nowCodes.join(',')) restore.discount = keep.codes.join(',');
+        if (!Object.keys(restore).length) return c;
+        return postJSON('/cart/update.js', restore).then(getCart);
+      })
+      .then(function (c) {
+        // Remember the final order, so the next checkout does not sort again.
+        var seq = { __next: 1 };
+        c.items.forEach(function (it) {
+          if (!isGiftItem(it)) { seq[it.key] = seq.__next; seq.__next++; }
+        });
+        writeSeq(seq);
+        return c;
+      })
+      .catch(function (err) {
+        console.warn('[free-product] cart re-order failed', err);
+        if (!cleared) return null;
+        // The cart was cleared: make sure nothing is lost before checkout opens.
+        return getCart().then(function (c) {
+          if (c && c.items && c.items.length) return c;
+          return addOneByOne(addList).then(getCart);
+        });
+      });
+  }
+
+  var preparing = null;
+  function prepareCheckout() {
+    startQuiet(); // checkout is about to open
+    if (preparing) return preparing;
+    // Fast path: the cart has settled (no write since the last read, freebie sync done) and is already in
+    // checkout order (the background sort usually did it), so checkout opens straight away.
+    if (!busy && !queued && !cartDirty && pendingWrites === 0 && lastCart && lastCart.items &&
+        (lastCart.items.length < 2 || sameKeys(lastCart.items, orderedForCheckout(lastCart, readSeq())))) {
+      dbg("checkout: cart already in order, no wait");
+      return Promise.resolve();
+    }
+    preparing = waitIdle()
+      .then(function () {
+        busy = true;
+        return getCart()
+          .then(function (cart) {
+            var change = applyRules(cart); // gifts in before sorting
+            return change ? change.then(getCart) : cart;
+          })
+          .then(function (cart) {
+            if (!cart || !cart.items || cart.items.length < 2) return;
+            var wanted = orderedForCheckout(cart, readSeq());
+            if (sameKeys(cart.items, wanted)) { dbg('checkout order already right'); return; }
+            dbg('re-ordering cart for checkout');
+            return rebuildCart(cart, wanted).then(function () { refreshCartUI(); });
+          });
+      })
+      .catch(function (err) { console.warn('[free-product] prepare checkout failed', err); })
+      .then(function () {
+        busy = false;
+        preparing = null;
+        if (queued) { queued = false; sync(); }
+      });
+    return preparing;
+  }
+
+  // --- Quiet while GoKwik opens (2026-12-07) ---
+  // From the moment Buy Now / checkout starts until the GoKwik pop-up is closed, this file sends nothing in the
+  // background (no cart re-reads, drawer or header refreshes, sorting), so GoKwik has the connection to itself on
+  // slow mobile data. Whatever was skipped runs once when the pop-up closes. Ends on its own if no pop-up shows
+  // within 30 s (e.g. a fallback to the normal checkout) and after 90 s at most.
+  var quietSince = 0;
+  var quietSeen = false;
+  var quietTimer = null;
+  var quietMissed = false;
+  function isQuiet() { return quietSince > 0; }
+  function gkPopupVisible() {
+    var frames = document.querySelectorAll('iframe');
+    for (var i = 0; i < frames.length; i++) {
+      var f = frames[i];
+      if (!/gokwik/i.test(f.src || '')) continue;
+      var r = f.getBoundingClientRect();
+      if (r.width < 50 || r.height < 50) continue;
+      var cs = window.getComputedStyle(f);
+      if (cs.display !== 'none' && cs.visibility !== 'hidden' && cs.opacity !== '0') return true;
+    }
+    return false;
+  }
+  function endQuiet() {
+    clearInterval(quietTimer);
+    quietTimer = null;
+    if (!quietSince) return;
+    quietSince = 0;
+    dbg('quiet mode off');
+    if (quietMissed) {
+      quietMissed = false;
+      headerTrackerSig = null;
+      refreshCartUI();
+      sync();
+    }
+  }
+  function startQuiet() {
+    quietSince = Date.now();
+    quietSeen = false;
+    dbg('quiet mode on');
+    clearInterval(quietTimer);
+    quietTimer = setInterval(function () {
+      var visible = false;
+      try { visible = gkPopupVisible(); } catch (e) {}
+      if (visible) quietSeen = true;
+      var age = Date.now() - quietSince;
+      if ((quietSeen && !visible) || (!quietSeen && age > 30000) || age > 90000) endQuiet();
+    }, 1000);
+  }
+
+  // --- Speed-ups (2026-12-07) ---
+  // cartDirty: a theme cart write happened since the last cart read, so lastCart may be out of date.
+  var cartDirty = true;
+
+  // Background sort: once the cart has settled after a change, put it in checkout order (first paid item added
+  // first, gifts last) while the customer is still browsing, so checkout opens without waiting. The cart list is
+  // locked (no clicks) for the second or two this takes; checkout waits for it.
+  var sortTimer = null;
+  function setCartLocked(on) {
+    var els = document.querySelectorAll('cart-items');
+    for (var i = 0; i < els.length; i++) {
+      els[i].classList.toggle('is-processing', on);
+      els[i].style.pointerEvents = on ? 'none' : '';
+    }
+  }
+  function scheduleSort() {
+    clearTimeout(sortTimer);
+    sortTimer = setTimeout(function () {
+      if (isQuiet() || busy || queued || preparing || cartDirty || pendingWrites > 0 || !lastCart || !lastCart.items) return;
+      if (lastCart.items.length < 2) return;
+      var wanted = orderedForCheckout(lastCart, readSeq());
+      if (sameKeys(lastCart.items, wanted)) return;
+      busy = true;
+      setCartLocked(true);
+      dbg('background sort');
+      rebuildCart(lastCart, wanted)
+        .then(function () { return refreshCartUI(); })
+        .catch(function (err) { console.warn('[free-product] background sort failed', err); })
+        .then(function () {
+          setCartLocked(false);
+          busy = false;
+          if (queued) { queued = false; sync(); }
+        });
+    }, 1200);
+  }
+
+  // Fast Buy Now: one cart read, then (only if the cart had items) one clear, then ONE add that puts the product
+  // and the gifts it unlocks straight into checkout order. The price comes from the product data Shopify puts on
+  // every product page (ShopifyAnalytics.meta.product). Resolves true when the cart is ready for checkout; false
+  // when this path can't be used (no price data, subscription item, add refused) and the caller uses the slower
+  // add-then-sort path. If the add is refused after the cart was emptied, the old cart is put back first.
+  function formLine(form) {
+    var fd = new FormData(form);
+    var id = Number(fd.get('id'));
+    if (!id) return null;
+    var line = { id: id, quantity: parseInt(fd.get('quantity'), 10) || 1 };
+    var props = {};
+    fd.forEach(function (v, k) {
+      var m = /^properties\[(.+)\]$/.exec(k);
+      if (m && typeof v === 'string' && v !== '') props[m[1]] = v;
+    });
+    if (Object.keys(props).length) line.properties = props;
+    if (fd.get('selling_plan')) line.selling_plan = Number(fd.get('selling_plan'));
+    return line;
+  }
+  function variantPrice(variantId) {
+    try {
+      var p = window.ShopifyAnalytics && window.ShopifyAnalytics.meta && window.ShopifyAnalytics.meta.product;
+      if (!p || !Array.isArray(p.variants)) return null;
+      for (var i = 0; i < p.variants.length; i++) {
+        if (Number(p.variants[i].id) === variantId) return { price: Number(p.variants[i].price), productId: Number(p.id) };
+      }
+    } catch (e) {}
+    return null;
+  }
+  function sameProps(a, b) { return JSON.stringify(a || {}) === JSON.stringify(b || {}); }
+
+  function fastBuyNow(form) {
+    var line = form && formLine(form);
+    var info = line && variantPrice(line.id);
+    if (!line || !info || isNaN(info.price) || line.selling_plan) return Promise.resolve(false);
+    startQuiet(); // checkout is about to open
+    var cart = null;
+    var cleared = false;
+    return waitIdle()
+      .then(function () {
+        busy = true;
+        clearTimeout(sortTimer);
+        // The cart is known to be empty and nothing changed since the last read: skip the read (one round trip less).
+        if (!cartDirty && !queued && pendingWrites === 0 && lastCart && lastCart.items && lastCart.items.length === 0) return lastCart;
+        return getCart();
+      })
+      .then(function (c) {
+        cart = c;
+        var paid = orderedForCheckout(cart, readSeq())
+          .filter(function (it) { return !isGiftItem(it); })
+          .map(lineToItem);
+        var same = null;
+        paid.forEach(function (p) {
+          if (!same && p.id === line.id && !p.selling_plan && sameProps(p.properties, line.properties)) same = p;
+        });
+        if (same) same.quantity += line.quantity; else paid.push(line);
+        var t = totals(cart);
+        t.total += info.price * line.quantity;
+        if (ELIGIBLE_IDS.indexOf(info.productId) !== -1) t.hasEligible = true;
+        var gifts = [];
+        GIFTS.forEach(function (g) {
+          if (!qualifies(g, t)) return;
+          var lines = cart.items.filter(function (i) { return giftOf(i) === g; });
+          gifts.push(itemFor(chosenVariant(g, lines)));
+        });
+        var addList = paid.concat(gifts).reverse(); // each add goes on top
+        var first = cart.items.length ? postJSON('/cart/clear.js', {}) : Promise.resolve({ ok: true });
+        return first.then(function (r) {
+          if (!r.ok) throw new Error('clear failed ' + r.status);
+          cleared = cart.items.length > 0;
+          return postJSON('/cart/add.js', { items: addList });
+        });
+      })
+      .then(function (r) {
+        if (!r.ok) throw new Error('add failed ' + r.status);
+        var restore = {};
+        if (cart.note) restore.note = cart.note;
+        if (cart.attributes && Object.keys(cart.attributes).length) restore.attributes = cart.attributes;
+        var codes = (cart.discount_codes || []).map(function (d) { return d.code; }).filter(Boolean);
+        if (codes.length) restore.discount = codes.join(',');
+        return Object.keys(restore).length ? postJSON('/cart/update.js', restore) : null;
+      })
+      .then(function () { return true; })
+      .catch(function (err) {
+        console.warn('[free-product] fast Buy Now not used', err);
+        if (!cleared) return false;
+        // The cart was emptied but the add was refused: put the old cart back before the normal Buy Now runs.
+        return addOneByOne(cart.items.slice().reverse().map(lineToItem))
+          .then(function () { return false; }, function () { return false; });
+      })
+      .then(function (ok) {
+        busy = false;
+        cartDirty = true;
+        if (ok) refreshCartUI(); // drawer and header strip catch up in the background
+        if (queued) { queued = false; sync(); } else { setTimeout(sync, 300); }
+        return ok;
+      });
+  }
+
   // State for assets/cart-checkout-guard.js (it runs even when this file exits early because no gift is configured).
   window.HOKFreeProduct = {
     isBusy: function () { return pendingWrites > 0; },
     isOnlyFree: function () { return onlyFreeLines(lastCart); },
-    resync: function () { if (onlyFreeLines(lastCart)) clearFree(); else sync(); }
+    resync: function () { if (onlyFreeLines(lastCart)) clearFree(); else sync(); },
+    prepareCheckout: prepareCheckout,
+    buyNow: fastBuyNow,
+    endQuiet: endQuiet
   };
 
   // --- Plain (non-AJAX) <form action="/cart/add"> submit that causes a real page load ---

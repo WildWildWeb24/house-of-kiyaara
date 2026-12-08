@@ -476,7 +476,9 @@ function gkIsReady() {
   return !!getGoKwikSdk() && typeof window.onBuyNowClick === "function" && gkStatusReady();
 }
 function gkReleasePrefetch(delayMs) {
-  setTimeout(function () { try { if (window.__gkReleaseCheckoutPrefetch) window.__gkReleaseCheckoutPrefetch(); } catch (e) {} }, delayMs || 0);
+  // HOK 2026-12-07: keep Shopify's native-checkout prefetch (~230 files) held while GoKwik works. That checkout is
+  // never used here, and those files competed with the GoKwik pop-up. layout/theme.liquid releases them after
+  // 30 s only if GoKwik never loaded.
 }
 (function () {
   var started = Date.now();
@@ -540,6 +542,17 @@ function waitFor(cond, ms) {
 
 // Normal Shopify "Buy it now": add the product, then go to the standard checkout. Only used when the GoKwik
 // SDK never became ready, so the customer is not left with a button that does nothing.
+// ── HOK PRE-CHECKOUT (2026-12-04) ────────────────────────────────────────
+// Adds the free gifts and sorts the cart (first paid item added first, gifts last) before checkout opens.
+// Lives in assets/free-product.js; resolves straight away if that file is not active. Never rejects.
+function hokPrepareCheckout() {
+  try {
+    const fp = window.HOKFreeProduct;
+    if (fp && typeof fp.prepareCheckout === "function") return Promise.resolve(fp.prepareCheckout()).catch(() => {});
+  } catch (err) {}
+  return Promise.resolve();
+}
+
 async function nativeBuyNowFallback(form) {
   try {
     if (form) {
@@ -552,6 +565,7 @@ async function nativeBuyNowFallback(form) {
   } catch (err) {
     console.warn("[GoKwik OCC] native Buy Now fallback: add to cart failed", err);
   }
+  await hokPrepareCheckout();
   window.location.href = "/checkout";
 }
 
@@ -712,6 +726,17 @@ function openGoKwikCheckout(sdk, closedModal, btn) {
 async function executeFlow(btn, type, e) {
   console.log("[GoKwik OCC] executeFlow — type=" + type + ", gokwikSdk ready=" + !!window.gokwikSdk);
   const tapStarted = Date.now();
+  // HOK 2026-12-07: start the cart work now, while GoKwik may still be loading (it used to start after).
+  let hokEarly = null;
+  if (type === "buyNow") {
+    const hokForm = getProductForm(btn);
+    const hokFp = window.HOKFreeProduct;
+    hokEarly = (hokForm && hokFp && typeof hokFp.buyNow === "function")
+      ? Promise.resolve(hokFp.buyNow(hokForm)).catch(() => false)
+      : Promise.resolve(false);
+  } else if (type === "checkout") {
+    hokEarly = hokPrepareCheckout().then(() => true);
+  }
   await waitForGoKwik();
   // Hold until GoKwik's merchant-status call has returned too (see gkStatusReady), within the same overall wait.
   if (getGoKwikSdk()) await waitFor(gkStatusReady, Math.max(0, SDK_WAIT_MS - (Date.now() - tapStarted)));
@@ -720,6 +745,7 @@ async function executeFlow(btn, type, e) {
     gkDiag("warn", "[GoKwik OCC][diag] GoKwik/KwikPass not ready after " + (Date.now() - tapStarted) + " ms — controlled native checkout fallback");
     if (btn.__gkLoaderTimeout) { clearTimeout(btn.__gkLoaderTimeout); btn.__gkLoaderTimeout = null; }
     const fForm = getProductForm(btn);
+    if (hokEarly && await hokEarly) { window.location.href = "/checkout"; return; } // HOK: product + gifts already in the cart
     await nativeBuyNowFallback(fForm);
     return;
   }
@@ -752,6 +778,42 @@ async function executeFlow(btn, type, e) {
       const quantity =
         parseInt(formData.get("quantity")) ||
         parseInt(form.querySelector("[name='quantity']")?.value) || 1;
+
+      // HOK (2026-12-04, faster 2026-12-07): Buy Now goes through the cart, so the free gifts are added and the
+      // cart is in checkout order, then GoKwik's CART checkout opens (same as the cart's checkout button).
+      // Anything already in the cart goes to checkout too. Fast path: HOKFreeProduct.buyNow (one cart read +
+      // one add). Slower path: add to cart, then sort. If both fail, the single-product Buy Now below runs.
+      if (sdk && form) {
+        if (btn.__gkLoaderTimeout) { clearTimeout(btn.__gkLoaderTimeout); btn.__gkLoaderTimeout = null; }
+        let hokReady = false;
+        try {
+          hokReady = hokEarly ? await hokEarly : false; // started on the tap (see the top of executeFlow)
+        } catch (err) {
+          console.warn("[GoKwik OCC] HOK fast Buy Now error", err);
+        }
+        if (!hokReady) {
+          try {
+            const hokRes = await fetch("/cart/add.js", {
+              method: "POST",
+              body: new FormData(form),
+              headers: { "Accept": "application/json", "X-Requested-With": "XMLHttpRequest" }
+            });
+            if (hokRes.ok) {
+              await hokPrepareCheckout();
+              hokReady = true;
+            } else {
+              console.warn("[GoKwik OCC] HOK Buy Now: add to cart failed (" + hokRes.status + ") — single-product Buy Now");
+            }
+          } catch (err) {
+            console.warn("[GoKwik OCC] HOK Buy Now: add to cart error — single-product Buy Now", err);
+          }
+        }
+        if (hokReady) {
+          const hokModalClosed = closeOpenProductModal();
+          openGoKwikCheckout(sdk, hokModalClosed, btn);
+          return;
+        }
+      }
 
       // onBuyNowClick comes from the SDK's gokwik.js, which can land just after window.gokwikSdk does.
       if (typeof onBuyNowClick !== 'function') {
@@ -786,6 +848,7 @@ async function executeFlow(btn, type, e) {
       if (sdk) {
         // Cancel the blind safety-net timeout; popup is about to open.
         if (btn.__gkLoaderTimeout) { clearTimeout(btn.__gkLoaderTimeout); btn.__gkLoaderTimeout = null; }
+        await (hokEarly || hokPrepareCheckout()); // HOK: started on the tap; gifts in + cart sorted before GoKwik opens
         const drawerClosed = closeOpenCartDrawer();
         if (drawerClosed) {
           setTimeout(() => {

@@ -176,10 +176,16 @@
           held = false;
           queue.splice(0).forEach(function (pair) { try { origAppend.call(pair[0], pair[1]); } catch (e) {} });
         };
-        setTimeout(window.__gkReleaseCheckoutPrefetch, 30000);
+        // HOK 2026-12-07: release only if GoKwik never loaded (snippets/gokwik.liquid no longer releases it).
+        setTimeout(function () { if (!window.gokwikSdk) window.__gkReleaseCheckoutPrefetch(); }, 30000);
       } catch (e) { /* never break the page */ }
     })();
     </script>
+
+    {%- comment -%} HOK 2026-12-07: open the connections to GoKwik early (their scripts and API load later in the page) {%- endcomment -%}
+    <link rel="preconnect" href="https://pdp.gokwik.co">
+    <link rel="preconnect" href="https://sdk.gokwik.co">
+    <link rel="preconnect" href="https://gkx.gokwik.co" crossorigin>
 
     {{ content_for_header }}
 
