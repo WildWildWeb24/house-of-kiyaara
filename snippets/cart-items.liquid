@@ -216,17 +216,19 @@
     Each card keeps a hidden updates[] input with its real cart position (data-index).
   {%- endcomment -%}
   {%- if settings.enable_free_scarf -%}
+    {%- comment -%}
+      Gifts are drawn in a fixed order (sticker, cards, scarf), not in cart order, so a scarf colour swap
+      (which puts the new scarf line at the top of the cart) never makes the card jump (2026-12-08).
+    {%- endcomment -%}
     {%- assign gift_keys = 'free_sticker_product,free_cards_product,free_scarf_product_1,free_scarf_product_2,free_scarf_product_3' | split: ',' -%}
-    {%- for item in cart.items -%}
-      {%- if item.properties._free_product == 'true' -%}
-        {%- assign gift_line = false -%}
-        {%- for gift_key in gift_keys -%}
-          {%- if settings[gift_key].id == item.product_id -%}{%- assign gift_line = true -%}{%- endif -%}
-        {%- endfor -%}
-        {%- if gift_line -%}
+    {%- for gift_key in gift_keys -%}
+      {%- assign gift_product_id = settings[gift_key].id -%}
+      {%- if gift_product_id == blank -%}{%- continue -%}{%- endif -%}
+      {%- for item in cart.items -%}
+        {%- if item.properties._free_product == 'true' and item.product_id == gift_product_id -%}
           {%- render 'cart-free-scarf-line', item: item, item_index: forloop.index -%}
         {%- endif -%}
-      {%- endif -%}
+      {%- endfor -%}
     {%- endfor -%}
   {%- endif -%}
   {% endif %}
