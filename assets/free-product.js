@@ -486,6 +486,7 @@
       .catch(function (err) {
         console.warn('[free-product] swap failed, falling back to full sync', err);
         GIFTS.forEach(forgetChoice);
+        releaseSwatchHold(false);
         queued = true;
       })
       .finally(function () {
@@ -494,6 +495,61 @@
         if (queued) { queued = false; sync(); }
       });
   }
+
+  // --- Swatch hold (2026-12-08) ---
+  // A drawer redraw that lands while a colour change is still being saved shows the cart's old colour, so the
+  // ring jumped back to the old swatch for a moment. Until the cart has the new colour (or 15 s pass), any freshly
+  // drawn swatch group keeps the clicked colour selected and stays dimmed. Display only: cart logic is unchanged.
+  var swatchHold = null;
+  function setSwatchGroup(group, variantId, dim) {
+    var btns = group.querySelectorAll('[data-gift-swatch]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-pressed', Number(btns[i].getAttribute('data-variant-id')) === variantId ? 'true' : 'false');
+    }
+    var chooser = group.closest('.gift-scarf-chooser');
+    if (chooser) chooser.style.opacity = dim ? '0.6' : '';
+  }
+  function releaseSwatchHold(redraw) {
+    if (!swatchHold) return;
+    clearTimeout(swatchHold.timer);
+    swatchHold = null;
+    var held = document.querySelectorAll('[data-hok-held]');
+    for (var i = 0; i < held.length; i++) {
+      held[i].removeAttribute('data-hok-held');
+      var chooser = held[i].closest('.gift-scarf-chooser');
+      if (chooser) chooser.style.opacity = '';
+    }
+    if (redraw) refreshCartUI();
+  }
+  function applySwatchHold() {
+    if (!swatchHold) return;
+    var hold = swatchHold;
+    var caughtUp = false;
+    var groups = [];
+    var btns = document.querySelectorAll('[data-gift-swatch]');
+    for (var i = 0; i < btns.length; i++) {
+      var group = btns[i].parentNode;
+      if (groups.indexOf(group) !== -1) continue;
+      groups.push(group);
+      if (group.hasAttribute('data-hok-held')) continue; // already patched
+      if (hold.gift.variantIds.indexOf(Number(btns[i].getAttribute('data-variant-id'))) === -1) continue;
+      var pressed = group.querySelector('[aria-pressed="true"]');
+      if (pressed && Number(pressed.getAttribute('data-variant-id')) === hold.v) { caughtUp = true; continue; }
+      group.setAttribute('data-hok-held', '1');
+      setSwatchGroup(group, hold.v, true);
+    }
+    if (caughtUp) releaseSwatchHold(false);
+  }
+  function startSwatchHold(gift, variantId, group) {
+    releaseSwatchHold(false);
+    swatchHold = { gift: gift, v: variantId };
+    swatchHold.timer = setTimeout(function () { releaseSwatchHold(true); }, 15000);
+    if (group) { group.setAttribute('data-hok-held', '1'); setSwatchGroup(group, variantId, true); }
+  }
+  try {
+    new MutationObserver(function () { if (swatchHold) applySwatchHold(); })
+      .observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) {}
 
   // --- Color swatches ---
   document.addEventListener('click', function (e) {
@@ -510,6 +566,7 @@
     for (var i = 0; i < all.length; i++) all[i].setAttribute('aria-pressed', all[i] === btn ? 'true' : 'false');
 
     var lines = lastCart ? lastCart.items.filter(function (it) { return giftOf(it) === gift; }) : [];
+    if (!(lines.length === 1 && lines[0].variant_id === variantId)) startSwatchHold(gift, variantId, btn.parentNode);
     if (!busy && lines.length === 1 && lines[0].variant_id !== variantId && qualifies(gift, totals(lastCart))) {
       var chooser = btn.closest('.gift-scarf-chooser');
       if (chooser) chooser.style.opacity = '0.6';
