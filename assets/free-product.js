@@ -195,6 +195,11 @@
     Rzp.prototype.__freeProductHooked = true;
   }
 
+  // HOK 2026-12-09: Razorpay is retired (GoKwik is the checkout), so this hook is switched off but kept.
+  // To switch back to Razorpay Magic Checkout: remove the /* and */ around this block, restore the bodies of
+  // enrichCartForRazorpay() and the compare-at fetch above (they now return early), and un-comment
+  // {% render 'razorpay-magic-checkout' %} in layout/theme.liquid.
+  /*
   (function installRazorpayHook() {
     if (typeof window.Razorpay === 'function') {
       hookRazorpayPrototype(window.Razorpay);
@@ -215,6 +220,7 @@
       });
     } catch (e) {}
   })();
+  */
 
   var busy = false;
   var queued = false;
