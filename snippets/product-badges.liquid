@@ -27,9 +27,9 @@
     </div>
   {%- endif -%}
   {%- if show_badges -%}
-    {%- comment -%} HOK: Bestseller badge comes from the "bestsellers" collection, not a tag {%- endcomment -%}
+    {%- comment -%} HOK: Bestseller badge comes from the "bestseller" collection, not a tag {%- endcomment -%}
     {%- assign product_collection_handles = product.collections | map: 'handle' -%}
-    {%- if product_collection_handles contains 'bestsellers' -%}
+    {%- if product_collection_handles contains 'bestseller' -%}
       <div class="badge custom-bestseller badge--bestseller">Bestseller</div>
     {%- endif -%}
     {%- if product.compare_at_price_max > product.price_min and hide_sale_badge != true -%}
