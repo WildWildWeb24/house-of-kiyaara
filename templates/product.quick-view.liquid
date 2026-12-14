@@ -32,7 +32,7 @@
   <div class="drawer-panel">
     <div class="drawer-content" style="--drawer-content-padding: 0;">
       <div class="media-and-badges">
-        {%- render 'product-badges', product: product, show_badges: true, show_rating: true -%}
+        {%- render 'product-badges', product: product, show_badges: true, show_rating: true, hide_sale_badge: true -%}
         {%- render 'product-media-slider',
           product: product_for_media,
           aspect_ratio: 'square',
@@ -56,7 +56,7 @@
 
         <div class="product-modal__price mt-12 mb-12">
           <div class="js" id="price-{{ product.id }}" role="status">
-            {%- render 'price', product: product, use_variant: true -%}
+            {%- render 'price', product: product, use_variant: true, show_discount: true -%}
           </div>
 
           {%- if cart.taxes_included or shop.shipping_policy.body != blank -%}

@@ -5,6 +5,7 @@
   # - product: {Object} Product Liquid object (optional)
   # - use_variant: {Boolean} Renders selected or first variant price instead of overall product pricing (optional)
   # - price_class: {String} Adds a price class to the price element (optional)
+  # - show_discount: {Boolean} Shows "x% off" after the compare-at price (optional, HOK: cards + quick view only)
 
   if use_variant
     assign target = product.selected_or_first_available_variant
@@ -24,6 +25,14 @@
 
   if target == product and product.price_varies
     assign money_price = 'products.product.price.from_price_html' | t: price: money_price
+  endif
+
+  # HOK: discount % in the price line. Skipped when variant prices differ, since one % would be wrong for some variants.
+  assign discount_percentage = 0
+  if show_discount and compare_at_price > price
+    if target != product or product.price_varies == false and product.compare_at_price_varies == false
+      assign discount_percentage = compare_at_price | minus: price | times: 100 | divided_by: compare_at_price
+    endif
   endif
 -%}
 
@@ -57,6 +66,9 @@
             {{- money_compare_at_price -}}
           </s>
         </span>
+        {%- if discount_percentage > 0 -%}
+          <span class="price-discount">{{ 'products.product.badges.on_sale_percentage_off' | t: percentage: discount_percentage }}</span>
+        {%- endif -%}
       {% else %}
         {%- unless product.price_varies == false and product.compare_at_price_varies %}
           <span class="visually-hidden">
@@ -67,6 +79,9 @@
               {{- money_compare_at_price -}}
             </s>
           </span>
+          {%- if discount_percentage > 0 -%}
+            <span class="price-discount">{{ 'products.product.badges.on_sale_percentage_off' | t: percentage: discount_percentage }}</span>
+          {%- endif -%}
         {%- endunless -%}
       {% endif %}
     </div>

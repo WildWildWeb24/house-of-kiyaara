@@ -361,6 +361,10 @@
   order: -1;
   margin-bottom: auto;
 }
+.card--product .card-media-overlay .badge--bestseller {
+  order: -1;
+  margin-bottom: auto;
+}
 .card--product .card-media-overlay .badge.rating {
   order: 1;
   margin-top: auto;

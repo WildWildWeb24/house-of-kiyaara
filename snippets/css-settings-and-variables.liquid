@@ -487,5 +487,9 @@
     .card:not(.card--traditional,.cart-recommendation-item,.upsell-card) .price-item--sale {
       background-color: var(--color-sale-price-card-background);
     }
+    /* HOK: discount % in the price line (cards + quick view) */
+    .price-discount {
+      color: {{ settings.sale_price_text }};
+    }
   {%- endif %}
 {% endstyle %}

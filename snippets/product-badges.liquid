@@ -6,6 +6,7 @@
   - show_badges: {Boolean} Whether to show badges (required)
   - show_rating: {Boolean} Whether to show rating badge (required)
   - use_variant_price: {Boolean} Whether to use the variant price for the sale badge (default: false)
+  - hide_sale_badge: {Boolean} HOK: hides the image sale badge where the % is shown in the price line (cards, quick view)
 
   Used in:
   - snippets/card-product.liquid
@@ -26,7 +27,12 @@
     </div>
   {%- endif -%}
   {%- if show_badges -%}
-    {%- if product.compare_at_price_max > product.price_min -%}
+    {%- comment -%} HOK: Bestseller badge comes from the "bestsellers" collection, not a tag {%- endcomment -%}
+    {%- assign product_collection_handles = product.collections | map: 'handle' -%}
+    {%- if product_collection_handles contains 'bestsellers' -%}
+      <div class="badge custom-bestseller badge--bestseller">Bestseller</div>
+    {%- endif -%}
+    {%- if product.compare_at_price_max > product.price_min and hide_sale_badge != true -%}
       {%- if use_variant_price -%}
         {%- assign badge_price = product.selected_or_first_available_variant.price -%}
         {%- assign badge_compare_at_price = product.selected_or_first_available_variant.compare_at_price | default: badge_price -%}
@@ -72,8 +78,9 @@
         assign custom_badges_array = settings.custom_badges | strip_newlines | split: ';'
         for custom_badge in custom_badges_array
           assign custom_badge_array = custom_badge | split: ':'
-          if product.tags contains custom_badge_array[0]
-            assign badge_class = custom_badge_array[0] | handleize
+          assign badge_class = custom_badge_array[0] | handleize
+          # HOK: Bestseller is collection-based now (above), so the tag version is skipped
+          if product.tags contains custom_badge_array[0] and badge_class != 'bestseller'
             assign show_badges = true
             assign custom_badge_html = '<div class="badge custom-[badge_class]">[badge_name]</div>' | replace: '[badge_class]', badge_class | replace: '[badge_name]', custom_badge_array[0]
             assign custom_badges_html = custom_badges_html | append: custom_badge_html

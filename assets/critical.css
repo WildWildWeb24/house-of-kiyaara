@@ -2459,6 +2459,17 @@ input[type='checkbox']:not(.swatch) {
   margin-left: 6px;
 }
 
+/* HOK: discount % in the price line + Bestseller badge */
+.price-discount {
+  margin-left: 6px;
+  white-space: nowrap;
+}
+.badge--bestseller {
+  text-transform: none;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
 /* Icons */
 svg.icon {
   stroke-width: var(--icon-stroke);

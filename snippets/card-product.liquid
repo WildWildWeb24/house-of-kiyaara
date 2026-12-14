@@ -39,7 +39,7 @@
 
   # Product bages
   capture product_badges
-    render 'product-badges', product: product, show_badges: settings.product_card_badges, show_rating: true
+    render 'product-badges', product: product, show_badges: settings.product_card_badges, show_rating: true, hide_sale_badge: true
   endcapture
  -%}
 
@@ -134,7 +134,7 @@
         <span class="card-vendor subheading style--subdued size--tiny">{{ product.vendor }}</span>
       {%- endif -%}
       <h3 class="{{ settings.product_card_title_font }} {{ settings.product_card_title_size_multiplier }} {{ settings.product_card_title_sm_size_multiplier }}"><a href="{{ product.url }}">{{ product.title }}</a></h3>
-      {%- render 'price', product: product, price_class: price_class -%}
+      {%- render 'price', product: product, price_class: price_class, show_discount: true -%}
       {%- if settings.enable_swatches -%}
         {%- render 'product-card-swatches', product: product -%}
       {%- endif -%}
