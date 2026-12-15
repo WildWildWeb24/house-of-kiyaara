@@ -233,6 +233,31 @@
     return headers;
   }
 
+  // --- Quiet cart writes (2026-12-15) ---
+  // Shopify (and Klaviyo, Meta, Google via Shopify's events) count an "add to cart" every time ANY script calls
+  // /cart/add, by watching window.fetch / XMLHttpRequest. This file adds gifts, swaps scarf colours and re-adds the
+  // whole cart to put gifts last, so one real add was being counted many times. Gift adds, removals, colour swaps,
+  // re-ordering and clears now go through the browser's own fetch from a hidden same-site frame, which those
+  // watchers don't see. The shopper's own add (theme button, quick add, Buy Now product) still goes through the
+  // normal fetch and is counted once. Same cart and cookies; falls back to the normal fetch if the frame fails.
+  var quietFrame = null;
+  function quietFetch(url, init) {
+    try {
+      if (!quietFrame || !quietFrame.isConnected || !quietFrame.contentWindow) {
+        quietFrame = document.createElement('iframe');
+        quietFrame.style.display = 'none';
+        quietFrame.setAttribute('aria-hidden', 'true');
+        quietFrame.setAttribute('tabindex', '-1');
+        (document.body || document.documentElement).appendChild(quietFrame);
+      }
+      var w = quietFrame.contentWindow;
+      if (w && typeof w.fetch === 'function') {
+        return w.fetch.call(w, new URL(url, location.href).href, init);
+      }
+    } catch (e) { dbg('quiet fetch unavailable, using normal fetch'); }
+    return fetch(url, init);
+  }
+
   // Opt-in debug log: open any page with ?fpdebug=1 (or localStorage.freeProductDebug = '1').
   var DEBUG = /[?&]fpdebug=1/.test(location.search);
   try { DEBUG = DEBUG || localStorage.getItem('freeProductDebug') === '1'; } catch (e) {}
@@ -314,7 +339,7 @@
   }
 
   function postAdd(items) {
-    return fetch('/cart/add.js', {
+    return quietFetch('/cart/add.js', {
       method: 'POST',
       headers: mark({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ items: items })
@@ -343,7 +368,7 @@
   }
 
   function setQuantity(line, qty) {
-    return fetch('/cart/change.js', {
+    return quietFetch('/cart/change.js', {
       method: 'POST',
       headers: mark({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ id: line.key, quantity: qty })
@@ -696,7 +721,7 @@
   function clearFree() {
     if (busy) { queued = true; return; }
     busy = true;
-    fetch('/cart/clear.js', { method: 'POST', headers: mark({ 'Content-Type': 'application/json' }) })
+    quietFetch('/cart/clear.js', { method: 'POST', headers: mark({ 'Content-Type': 'application/json' }) })
       .then(function () {
         lastCart = null;
         updateHeaderTracker({ items: [], items_subtotal_price: 0 });
@@ -905,7 +930,7 @@
   }
 
   function postJSON(url, body) {
-    return fetch(url, {
+    return quietFetch(url, {
       method: 'POST',
       headers: mark({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(body)
@@ -1125,8 +1150,30 @@
   }
   function sameProps(a, b) { return JSON.stringify(a || {}) === JSON.stringify(b || {}); }
 
+  // Adds `items` in order (each goes on top). Everything is added quietly except `counted`, which is sent through the
+  // normal fetch so Shopify / pixels record exactly one add to cart for the product being bought.
+  // Resolves with the first failed response, or the last one.
+  function addWithOneCounted(items, counted) {
+    var i = counted ? items.indexOf(counted) : -1;
+    if (i === -1) return postJSON('/cart/add.js', { items: items });
+    var steps = [];
+    if (i > 0) steps.push(function () { return postJSON('/cart/add.js', { items: items.slice(0, i) }); });
+    steps.push(function () {
+      return fetch('/cart/add.js', {
+        method: 'POST',
+        headers: mark({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ items: [counted] })
+      });
+    });
+    if (i < items.length - 1) steps.push(function () { return postJSON('/cart/add.js', { items: items.slice(i + 1) }); });
+    return steps.reduce(function (chain, step) {
+      return chain.then(function (prev) { return prev && !prev.ok ? prev : step(); });
+    }, Promise.resolve(null));
+  }
+
   function fastBuyNow(form) {
     var line = form && formLine(form);
+    var counted = null;
     var info = line && variantPrice(line.id);
     if (!line || !info || isNaN(info.price) || line.selling_plan) return Promise.resolve(false);
     startQuiet(); // checkout is about to open
@@ -1150,6 +1197,7 @@
           if (!same && p.id === line.id && !p.selling_plan && sameProps(p.properties, line.properties)) same = p;
         });
         if (same) same.quantity += line.quantity; else paid.push(line);
+        counted = same ? null : line; // the one add that should be tracked
         var t = totals(cart);
         t.total += info.price * line.quantity;
         if (ELIGIBLE_IDS.indexOf(info.productId) !== -1) t.hasEligible = true;
@@ -1164,7 +1212,7 @@
         return first.then(function (r) {
           if (!r.ok) throw new Error('clear failed ' + r.status);
           cleared = cart.items.length > 0;
-          return postJSON('/cart/add.js', { items: addList });
+          return addWithOneCounted(addList, counted);
         });
       })
       .then(function (r) {
