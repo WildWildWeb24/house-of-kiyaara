@@ -183,8 +183,8 @@
         when 'pickup_availability'
           render 'block--product-pickup-availability'
                 when 'icons'
-          if product.metafields.custom.influencer_img_01 != blank or product.metafields.custom.influencer_img_02 != blank or product.metafields.custom.influencer_img_03 != blank or product.metafields.custom.influencer_img_04 != blank
-            render 'block--product-icons-grid', block: block, use_metafields: true
+          if block.settings.inf_image_1 != blank or block.settings.inf_video_1 != blank or block.settings.inf_image_2 != blank or block.settings.inf_video_2 != blank or block.settings.inf_image_3 != blank or block.settings.inf_video_3 != blank or block.settings.inf_image_4 != blank or block.settings.inf_video_4 != blank
+            render 'block--product-icons-grid', block: block, influencer_slots: true
           endif
         when 'sku'
           render 'block--product-sku'
@@ -2622,6 +2622,22 @@
           "max": 40,
           "default": 3
         },
+        {"type": "header", "content": "Influencer 1"},
+        {"type": "image_picker", "id": "inf_image_1", "label": "Image", "info": "Connect to Product › Influencer 1"},
+        {"type": "video", "id": "inf_video_1", "label": "Video", "info": "Connect to Product › Influencer 1 (same field). Shows a video if there is one, otherwise the image."},
+        {"type": "image_picker", "id": "inf_thumb_1", "label": "Video thumbnail (optional)", "info": "Connect to Product › Influencer 1 thumbnail. Empty = the video's own frame."},
+        {"type": "header", "content": "Influencer 2"},
+        {"type": "image_picker", "id": "inf_image_2", "label": "Image", "info": "Connect to Product › Influencer 2"},
+        {"type": "video", "id": "inf_video_2", "label": "Video", "info": "Connect to Product › Influencer 2 (same field). Shows a video if there is one, otherwise the image."},
+        {"type": "image_picker", "id": "inf_thumb_2", "label": "Video thumbnail (optional)", "info": "Connect to Product › Influencer 2 thumbnail. Empty = the video's own frame."},
+        {"type": "header", "content": "Influencer 3"},
+        {"type": "image_picker", "id": "inf_image_3", "label": "Image", "info": "Connect to Product › Influencer 3"},
+        {"type": "video", "id": "inf_video_3", "label": "Video", "info": "Connect to Product › Influencer 3 (same field). Shows a video if there is one, otherwise the image."},
+        {"type": "image_picker", "id": "inf_thumb_3", "label": "Video thumbnail (optional)", "info": "Connect to Product › Influencer 3 thumbnail. Empty = the video's own frame."},
+        {"type": "header", "content": "Influencer 4"},
+        {"type": "image_picker", "id": "inf_image_4", "label": "Image", "info": "Connect to Product › Influencer 4"},
+        {"type": "video", "id": "inf_video_4", "label": "Video", "info": "Connect to Product › Influencer 4 (same field). Shows a video if there is one, otherwise the image."},
+        {"type": "image_picker", "id": "inf_thumb_4", "label": "Video thumbnail (optional)", "info": "Connect to Product › Influencer 4 thumbnail. Empty = the video's own frame."},
         {
           "type": "header",
           "content": "t:sections.headers.desktop_layout"

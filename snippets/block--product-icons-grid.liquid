@@ -1,8 +1,9 @@
 {%- liquid
 
   # Block snippet for Product Icons Grid
-  # When rendered with use_metafields: true (product page), tiles come from product.metafields.custom.influencer_img_01..04
-  # (image OR video), with optional custom video thumbnails in influencer_thumb_01..04.
+  # When rendered with influencer_slots: true (product page), tiles come from the block's 4 influencer slots:
+  # inf_video_N (shown if set) else inf_image_N, plus optional inf_thumb_N for the video. In the editor each
+  # slot is connected to product.metafields.custom.influencer_img_0N / influencer_thumb_0N.
 
   assign product_icon_columns = block.settings.icons_per_row
   assign product_icon_gap_count = product_icon_columns | minus: 1
@@ -11,7 +12,7 @@
   assign product_icon_width = product_icon_total_width | divided_by: product_icon_columns | append: 'px'
 
   assign use_mf = false
-  if use_metafields and product
+  if influencer_slots
     assign use_mf = true
   endif
 
@@ -20,9 +21,10 @@
   assign tile_ratio = 0.8
   if use_mf
     for i in (1..4)
-      assign key = 'influencer_img_0' | append: i
-      assign m = product.metafields.custom[key].value
-      if m != blank and m.media_type != 'video' and m.aspect_ratio
+      assign img_key = 'inf_image_' | append: i
+      assign vid_key = 'inf_video_' | append: i
+      assign m = block.settings[img_key]
+      if m != blank and block.settings[vid_key] == blank and m.aspect_ratio
         assign tile_ratio = m.aspect_ratio
         break
       endif
@@ -34,10 +36,11 @@
   {%- if use_mf -%}
     {%- for i in (1..4) -%}
       {%- liquid
-        assign key = 'influencer_img_0' | append: i
-        assign thumb_key = 'influencer_thumb_0' | append: i
-        assign m = product.metafields.custom[key].value
-        assign custom_thumb = product.metafields.custom[thumb_key].value
+        assign img_key = 'inf_image_' | append: i
+        assign vid_key = 'inf_video_' | append: i
+        assign thumb_key = 'inf_thumb_' | append: i
+        assign m = block.settings[vid_key] | default: block.settings[img_key]
+        assign custom_thumb = block.settings[thumb_key]
       -%}
       {%- if m != blank -%}
         {%- if m.media_type == 'video' -%}
