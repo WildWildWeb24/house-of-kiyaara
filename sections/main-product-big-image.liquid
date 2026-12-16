@@ -183,8 +183,8 @@
         when 'pickup_availability'
           render 'block--product-pickup-availability'
                 when 'icons'
-          if block.settings.first_image != blank or block.settings.second_image != blank or block.settings.third_image != blank or block.settings.fourth_image != blank or block.settings.fifth_image != blank or block.settings.sixth_image != blank or block.settings.seventh_image != blank or block.settings.eight_image != blank
-            render 'block--product-icons-grid', block: block
+          if product.metafields.custom.influencer_img_01 != blank or product.metafields.custom.influencer_img_02 != blank or product.metafields.custom.influencer_img_03 != blank or product.metafields.custom.influencer_img_04 != blank
+            render 'block--product-icons-grid', block: block, use_metafields: true
           endif
         when 'sku'
           render 'block--product-sku'
@@ -2621,57 +2621,6 @@
           "min": 0,
           "max": 40,
           "default": 3
-        },
-        {
-          "type": "checkbox",
-          "id": "use_influencer_metafields",
-          "label": "Use influencer metafields (image or video)",
-          "info": "Shows custom.influencer_img_01–04 (images or videos). Optional video thumbnails: custom.influencer_thumb_01–04. The image pickers below are ignored when this is on.",
-          "default": false
-        },
-        {
-          "type": "header",
-          "content": "t:blocks.icons.header_for_grid_images"
-        },
-        {
-          "type": "image_picker",
-          "id": "first_image",
-          "label": "t:inputs.image_picker.label"
-        },
-        {
-          "type": "image_picker",
-          "id": "second_image",
-          "label": "t:inputs.image_picker.label"
-        },
-        {
-          "type": "image_picker",
-          "id": "third_image",
-          "label": "t:inputs.image_picker.label"
-        },
-        {
-          "type": "image_picker",
-          "id": "fourth_image",
-          "label": "t:inputs.image_picker.label"
-        },
-        {
-          "type": "image_picker",
-          "id": "fifth_image",
-          "label": "t:inputs.image_picker.label"
-        },
-        {
-          "type": "image_picker",
-          "id": "sixth_image",
-          "label": "t:inputs.image_picker.label"
-        },
-        {
-          "type": "image_picker",
-          "id": "seventh_image",
-          "label": "t:inputs.image_picker.label"
-        },
-        {
-          "type": "image_picker",
-          "id": "eight_image",
-          "label": "t:inputs.image_picker.label"
         },
         {
           "type": "header",

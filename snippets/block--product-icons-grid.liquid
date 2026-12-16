@@ -1,7 +1,7 @@
 {%- liquid
 
   # Block snippet for Product Icons Grid
-  # When "use_influencer_metafields" is on, tiles come from product.metafields.custom.influencer_img_01..04
+  # When rendered with use_metafields: true (product page), tiles come from product.metafields.custom.influencer_img_01..04
   # (image OR video), with optional custom video thumbnails in influencer_thumb_01..04.
 
   assign product_icon_columns = block.settings.icons_per_row
@@ -11,7 +11,7 @@
   assign product_icon_width = product_icon_total_width | divided_by: product_icon_columns | append: 'px'
 
   assign use_mf = false
-  if block.settings.use_influencer_metafields and product
+  if use_metafields and product
     assign use_mf = true
   endif
 
