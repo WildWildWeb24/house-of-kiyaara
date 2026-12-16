@@ -1,38 +1,179 @@
 {%- liquid
 
   # Block snippet for Product Icons Grid
+  # When "use_influencer_metafields" is on, tiles come from product.metafields.custom.influencer_img_01..04
+  # (image OR video), with optional custom video thumbnails in influencer_thumb_01..04.
 
   assign product_icon_columns = block.settings.icons_per_row
   assign product_icon_gap_count = product_icon_columns | minus: 1
   assign product_icon_total_gap_width = block.settings.grid_gap | times: product_icon_gap_count
   assign product_icon_total_width = 600 | minus: product_icon_total_gap_width
   assign product_icon_width = product_icon_total_width | divided_by: product_icon_columns | append: 'px'
+
+  assign use_mf = false
+  if block.settings.use_influencer_metafields and product
+    assign use_mf = true
+  endif
+
+  # Base tile shape: first image's aspect ratio, so video tiles match image tiles
+  assign tile_ratio = 1
+  if use_mf
+    for i in (1..4)
+      assign key = 'influencer_img_0' | append: i
+      assign m = product.metafields.custom[key].value
+      if m != blank and m.media_type != 'video' and m.aspect_ratio
+        assign tile_ratio = m.aspect_ratio
+        break
+      endif
+    endfor
+  endif
 -%}
 <span class="form__label ">{{ block.settings.title }}</span>
 <div class="product-icons-grid" style="--icons-grid-cols: {{ block.settings.icons_per_row }}; --icons-grid-gap: {{ block.settings.grid_gap | append: 'px' }}">
-  {% for i in (1..8) -%}
-    {%- liquid
-      case i
-        when 1
-          assign the_image = block.settings.first_image
-        when 2
-          assign the_image = block.settings.second_image
-        when 3
-          assign the_image = block.settings.third_image
-        when 4
-          assign the_image = block.settings.fourth_image
-        when 5
-          assign the_image = block.settings.fifth_image
-        when 6
-          assign the_image = block.settings.sixth_image
-        when 7
-          assign the_image = block.settings.seventh_image
-        when 8
-          assign the_image = block.settings.eighth_image
-      endcase -%}
+  {%- if use_mf -%}
+    {%- for i in (1..4) -%}
+      {%- liquid
+        assign key = 'influencer_img_0' | append: i
+        assign thumb_key = 'influencer_thumb_0' | append: i
+        assign m = product.metafields.custom[key].value
+        assign custom_thumb = product.metafields.custom[thumb_key].value
+      -%}
+      {%- if m != blank -%}
+        {%- if m.media_type == 'video' -%}
+          {%- liquid
+            assign thumb = custom_thumb | default: m.preview_image
+            assign v_alt = m.alt | default: product.title | append: ' influencer video' | escape
+          -%}
+          <button type="button" class="hok-inf-video" style="aspect-ratio: {{ tile_ratio }};" data-hok-inf-open="{{ block.id }}-{{ i }}" aria-label="Play video: {{ v_alt }}">
+            {%- if thumb != blank -%}
+              {{ thumb | image_url: width: 600 | image_tag: loading: 'lazy', widths: '200, 300, 400, 600', sizes: product_icon_width, alt: '', class: 'hok-inf-video__thumb' }}
+            {%- endif -%}
+            <span class="hok-inf-video__play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+            </span>
+          </button>
+          <template data-hok-inf-video="{{ block.id }}-{{ i }}">
+            {{ m | video_tag: controls: true, playsinline: true, preload: 'auto', class: 'hok-inf-modal__video', image_size: '1200x' }}
+          </template>
+        {%- else -%}
+          {% render 'picture', image_default: m, sizes: product_icon_width %}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- else -%}
+    {% for i in (1..8) -%}
+      {%- liquid
+        case i
+          when 1
+            assign the_image = block.settings.first_image
+          when 2
+            assign the_image = block.settings.second_image
+          when 3
+            assign the_image = block.settings.third_image
+          when 4
+            assign the_image = block.settings.fourth_image
+          when 5
+            assign the_image = block.settings.fifth_image
+          when 6
+            assign the_image = block.settings.sixth_image
+          when 7
+            assign the_image = block.settings.seventh_image
+          when 8
+            assign the_image = block.settings.eighth_image
+        endcase -%}
 
-    {% if the_image != blank %}
-      {% render 'picture', image_default: the_image, sizes: product_icon_width %}
-    {% endif %}
-  {%- endfor %}
+      {% if the_image != blank %}
+        {% render 'picture', image_default: the_image, sizes: product_icon_width %}
+      {% endif %}
+    {%- endfor %}
+  {%- endif -%}
 </div>
+
+{%- if use_mf -%}
+<dialog class="hok-inf-modal" data-hok-inf-modal aria-label="Influencer video">
+  <div class="hok-inf-modal__inner">
+    <button type="button" class="hok-inf-modal__close" data-hok-inf-close aria-label="Close video">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="hok-inf-modal__stage" data-hok-inf-stage></div>
+  </div>
+</dialog>
+
+<style>
+  .hok-inf-video {
+    position: relative; display: block; width: 100%; padding: 0; margin: 0; border: 0;
+    background: #ece7de; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .hok-inf-video .hok-inf-video__thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hok-inf-video__play {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    color: #fff; background: rgba(255, 255, 255, 0.28); border: 1px solid rgba(255, 255, 255, 0.6);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18); transition: transform .2s ease, background .2s ease;
+  }
+  .hok-inf-video__play svg { margin-left: 3px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+  .hok-inf-video:hover .hok-inf-video__play,
+  .hok-inf-video:focus-visible .hok-inf-video__play { transform: translate(-50%, -50%) scale(1.08); background: rgba(255, 255, 255, 0.4); }
+  .hok-inf-video:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+  .hok-inf-modal { padding: 0; border: 0; background: transparent; max-width: none; max-height: none; width: 100%; height: 100%; margin: 0; }
+  .hok-inf-modal::backdrop { background: rgba(0, 0, 0, 0.85); }
+  .hok-inf-modal__inner { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 56px 16px 24px; box-sizing: border-box; }
+  .hok-inf-modal__stage { max-width: min(92vw, 520px); width: 100%; display: flex; justify-content: center; }
+  .hok-inf-modal__stage video { display: block; width: 100%; height: auto; max-height: calc(100vh - 100px); background: #000; border-radius: 6px; }
+  .hok-inf-modal__close {
+    position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%;
+    border: 0; background: rgba(255, 255, 255, 0.15); color: #fff; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hok-inf-modal__close:hover { background: rgba(255, 255, 255, 0.28); }
+</style>
+
+<script>
+  (function () {
+    if (window.__hokInfVideoBound) return;
+    window.__hokInfVideoBound = true;
+
+    function closeModal(modal) {
+      var stage = modal.querySelector('[data-hok-inf-stage]');
+      var v = stage && stage.querySelector('video');
+      if (v) { try { v.pause(); } catch (e) {} }
+      if (stage) stage.innerHTML = '';
+      if (modal.open) modal.close();
+      if (modal._hokOpener) { try { modal._hokOpener.focus(); } catch (e) {} }
+    }
+
+    document.addEventListener('click', function (e) {
+      var opener = e.target.closest('[data-hok-inf-open]');
+      if (opener) {
+        var id = opener.getAttribute('data-hok-inf-open');
+        var scope = opener.closest('.product-icons-grid').parentNode;
+        var tpl = scope.querySelector('template[data-hok-inf-video="' + id + '"]');
+        var modal = scope.querySelector('[data-hok-inf-modal]');
+        if (!tpl || !modal) return;
+        var stage = modal.querySelector('[data-hok-inf-stage]');
+        stage.innerHTML = '';
+        stage.appendChild(tpl.content.cloneNode(true));
+        var v = stage.querySelector('video');
+        modal._hokOpener = opener;
+        if (typeof modal.showModal === 'function') modal.showModal(); else modal.setAttribute('open', '');
+        if (v) {
+          v.muted = false;
+          var p = v.play();
+          if (p && p.catch) p.catch(function () { /* browser blocked autoplay: controls stay visible */ });
+        }
+        return;
+      }
+      var modalEl = e.target.closest('[data-hok-inf-modal]');
+      if (!modalEl) return;
+      // Close on the X, or on a tap anywhere outside the video itself (backdrop)
+      if (e.target.closest('[data-hok-inf-close]') || !e.target.closest('video')) closeModal(modalEl);
+    });
+
+    document.addEventListener('cancel', function (e) {
+      if (e.target.matches && e.target.matches('[data-hok-inf-modal]')) { e.preventDefault(); closeModal(e.target); }
+    }, true);
+  })();
+</script>
+{%- endif -%}
