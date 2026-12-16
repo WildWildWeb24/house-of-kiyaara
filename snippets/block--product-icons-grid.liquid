@@ -121,7 +121,7 @@
   .hok-inf-video:focus-visible .hok-inf-video__play { transform: translate(-50%, -50%) scale(1.08); background: rgba(255, 255, 255, 0.4); }
   .hok-inf-video:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
-  .hok-inf-modal { padding: 0; border: 0; background: transparent; max-width: none; max-height: none; width: 100%; height: 100%; margin: 0; }
+  .hok-inf-modal { position: fixed; inset: 0; padding: 0; border: 0; background: transparent; max-width: none; max-height: none; width: 100%; height: 100%; margin: 0; overscroll-behavior: contain; }
   .hok-inf-modal::backdrop { background: rgba(0, 0, 0, 0.85); }
   .hok-inf-modal__inner { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 56px 16px 24px; box-sizing: border-box; }
   .hok-inf-modal__stage { max-width: min(92vw, 520px); width: 100%; display: flex; justify-content: center; }
@@ -139,13 +139,34 @@
     if (window.__hokInfVideoBound) return;
     window.__hokInfVideoBound = true;
 
+    // Freeze the page behind the pop-up at its current scroll position (also on iOS), then put it back exactly.
+    var lockedY = null;
+    function lockScroll() {
+      if (lockedY !== null) return;
+      lockedY = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var b = document.body.style;
+      b.position = 'fixed'; b.top = (-lockedY) + 'px'; b.left = '0'; b.right = '0'; b.width = '100%';
+    }
+    function unlockScroll() {
+      if (lockedY === null) return;
+      var y = lockedY; lockedY = null;
+      var b = document.body.style;
+      b.position = ''; b.top = ''; b.left = ''; b.right = ''; b.width = '';
+      var html = document.documentElement, prev = html.style.scrollBehavior;
+      html.style.scrollBehavior = 'auto';
+      window.scrollTo(0, y);
+      html.style.scrollBehavior = prev;
+    }
+
     function closeModal(modal) {
       var stage = modal.querySelector('[data-hok-inf-stage]');
       var v = stage && stage.querySelector('video');
       if (v) { try { v.pause(); } catch (e) {} }
       if (stage) stage.innerHTML = '';
       if (modal.open) modal.close();
-      if (modal._hokOpener) { try { modal._hokOpener.focus(); } catch (e) {} }
+      modal.removeAttribute('open');
+      unlockScroll();
+      if (modal._hokOpener) { try { modal._hokOpener.focus({ preventScroll: true }); } catch (e) {} }
     }
 
     document.addEventListener('click', function (e) {
@@ -161,7 +182,10 @@
         stage.appendChild(tpl.content.cloneNode(true));
         var v = stage.querySelector('video');
         modal._hokOpener = opener;
+        lockScroll();
         if (typeof modal.showModal === 'function') modal.showModal(); else modal.setAttribute('open', '');
+        var closeBtn = modal.querySelector('[data-hok-inf-close]');
+        if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (e) {} }
         if (v) {
           v.muted = false;
           var p = v.play();
