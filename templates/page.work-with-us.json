@@ -14,148 +14,338 @@
       "blocks": {
         "custom_spacing_XdtqUj": {
           "type": "custom_spacing",
-          "settings": { "sm_margin_top": 0, "sm_padding_top": 0, "sm_padding_bottom": 0, "margin_top": 0, "padding_top": 0, "padding_bottom": 0 }
+          "settings": {
+            "sm_margin_top": 0,
+            "sm_padding_top": 0,
+            "sm_padding_bottom": 0,
+            "margin_top": 0,
+            "padding_top": 0,
+            "padding_bottom": 0
+          }
         }
       },
-      "block_order": ["custom_spacing_XdtqUj"],
+      "block_order": [
+        "custom_spacing_XdtqUj"
+      ],
       "disabled": true,
-      "settings": { "color_scheme": "", "heading_text_align": "left", "sm_size_multiplier": "sm-size--default", "size_multiplier": "size--default" }
+      "settings": {
+        "color_scheme": "",
+        "heading_text_align": "left",
+        "sm_size_multiplier": "sm-size--default",
+        "size_multiplier": "size--default"
+      }
     },
     "image_with_text_GPDGdB": {
       "type": "image-with-text",
       "blocks": {
         "image_QDVa3P": {
           "type": "image",
-          "settings": { "media_toggle": "show_image", "media_aspect_ratio": "natural", "video_autoplay": true, "video_controls": false, "show_floating_badge": true, "badge_subtitle": "", "badge_text": "" }
+          "settings": {
+            "media_toggle": "show_image",
+            "media_aspect_ratio": "natural",
+            "video_autoplay": true,
+            "video_controls": false,
+            "show_floating_badge": true,
+            "badge_subtitle": "",
+            "badge_text": ""
+          }
         },
         "title_qhqcp8": {
           "type": "title",
-          "settings": { "title": "Work with us", "heading_tag": "h1", "sm_size_multiplier": "sm-size--huge", "sm_margin_top": 8, "size_multiplier": "size--huge", "margin_top": 4 }
+          "settings": {
+            "title": "Work with us",
+            "heading_tag": "h1",
+            "sm_size_multiplier": "sm-size--huge",
+            "sm_margin_top": 8,
+            "size_multiplier": "size--huge",
+            "margin_top": 4
+          }
         },
         "text_JBLeGc": {
           "type": "text",
           "settings": {
             "text": "<p>At House of Kiyaara, we believe joy is something you carry every day. Every bag, wallet and scarf we make starts as a hand-painted artwork, and it goes through a lot of hands before it reaches our customers.</p><p>We're a small, close team of artists, designers, makers and storytellers, building a brand that's proudly rooted in India. Love what you do, care about the people you do it with, and like getting the little things right? Come say hello.</p>",
-            "sm_size_multiplier": "sm-size--default", "sm_margin_top": 12, "size_multiplier": "size--default", "margin_top": 12
+            "sm_size_multiplier": "sm-size--default",
+            "sm_margin_top": 12,
+            "size_multiplier": "size--default",
+            "margin_top": 12
           }
         },
         "button_braeDj": {
           "type": "button",
-          "settings": { "button_label": "Apply Now", "button_link": "mailto:hello@houseofkiyaara.com", "button_style": "", "sm_size_multiplier": "sm-size--default", "sm_margin_top": 24, "size_multiplier": "size--default", "margin_top": 24 }
+          "settings": {
+            "button_label": "Apply Now",
+            "button_link": "mailto:hello@houseofkiyaara.com",
+            "button_style": "",
+            "sm_size_multiplier": "sm-size--default",
+            "sm_margin_top": 24,
+            "size_multiplier": "size--default",
+            "margin_top": 24
+          }
         }
       },
-      "block_order": ["image_QDVa3P", "title_qhqcp8", "text_JBLeGc", "button_braeDj"],
+      "block_order": [
+        "image_QDVa3P",
+        "title_qhqcp8",
+        "text_JBLeGc",
+        "button_braeDj"
+      ],
       "name": "t:sections.image-with-text.name",
       "settings": {
-        "color_scheme": "default", "media_position": "media_last", "media_width": "6", "desktop_alignment": "left", "vertical_position": "col-align-items-center",
-        "sm_full_width_buttons": false, "mobile_alignment": "left", "full_width_buttons": false,
-        "custom_bg_color": "", "custom_card_bg_color": "", "custom_border_color": "", "custom_card_border_color": "", "custom_border_width": 1,
-        "custom_accent_color": "", "custom_heading_color": "", "custom_text_color": "",
-        "custom_btn_bg_color": "#000000", "custom_btn_text_color": "#FFFFFF", "custom_btn_border_color": "",
-        "md_padding_top": 40, "md_padding_bottom": 40, "padding_top": 32, "padding_bottom": 32
+        "color_scheme": "default",
+        "media_position": "media_last",
+        "media_width": "6",
+        "desktop_alignment": "left",
+        "vertical_position": "col-align-items-center",
+        "sm_full_width_buttons": false,
+        "mobile_alignment": "left",
+        "full_width_buttons": false,
+        "custom_bg_color": "",
+        "custom_card_bg_color": "",
+        "custom_border_color": "",
+        "custom_card_border_color": "",
+        "custom_border_width": 1,
+        "custom_accent_color": "",
+        "custom_heading_color": "",
+        "custom_text_color": "",
+        "custom_btn_bg_color": "#000000",
+        "custom_btn_text_color": "#ffffff",
+        "custom_btn_border_color": "",
+        "md_padding_top": 40,
+        "md_padding_bottom": 40,
+        "padding_top": 32,
+        "padding_bottom": 32
       }
     },
     "multicolumn_wwu_teams": {
       "type": "multicolumn",
-      "name": "Teams",
       "blocks": {
         "column_wwu_product": {
           "type": "column",
           "settings": {
-            "press_date": "", "video_autoplay": true, "video_controls": false,
+            "press_date": "",
+            "video_autoplay": true,
+            "video_controls": false,
             "title": "Product",
             "text": "<p>Where it all begins. Our product team takes an idea from a brushstroke to a finished bag, wallet or scarf. Along the way they work hand in hand with our artists, material suppliers and production partners, so every piece feels like Kiyaara.</p><p><strong>You could join us as</strong><br/>a designer · a sourcing lead · a merchandiser · a production lead</p>",
-            "button_label": "", "button_link": "", "button_style": "", "button_2_label": "", "button_2_link": "", "button_2_style": ""
+            "button_label": "",
+            "button_link": "",
+            "button_style": "",
+            "button_2_label": "",
+            "button_2_link": "",
+            "button_2_style": ""
           }
         },
         "column_wwu_cx": {
           "type": "column",
           "settings": {
-            "press_date": "", "video_autoplay": true, "video_controls": false,
+            "press_date": "",
+            "video_autoplay": true,
+            "video_controls": false,
             "title": "Customer experience",
             "text": "<p>Most people meet Kiyaara online, at our pop-ups or over a WhatsApp chat. This team makes each of those moments feel warm and personal, whether that's helping someone choose the right bag or packing an order with care.</p><p><strong>You could join us as</strong><br/>an e-commerce lead · a customer care lead · a pop-up &amp; events lead</p>",
-            "button_label": "", "button_link": "", "button_style": "", "button_2_label": "", "button_2_link": "", "button_2_style": ""
+            "button_label": "",
+            "button_link": "",
+            "button_style": "",
+            "button_2_label": "",
+            "button_2_link": "",
+            "button_2_style": ""
           }
         },
         "column_wwu_marketing": {
           "type": "column",
           "settings": {
-            "press_date": "", "video_autoplay": true, "video_controls": false,
+            "press_date": "",
+            "video_autoplay": true,
+            "video_controls": false,
             "title": "Marketing, content & communications",
             "text": "<p>Our storytellers. This team brings Kiyaara to life through campaigns, photographs, words, creators and community, wherever people find us.</p><p><strong>You could join us as</strong><br/>a graphic designer · a content &amp; communications manager · a marketing manager · a performance marketing manager</p>",
-            "button_label": "", "button_link": "", "button_style": "", "button_2_label": "", "button_2_link": "", "button_2_style": ""
+            "button_label": "",
+            "button_link": "",
+            "button_style": "",
+            "button_2_label": "",
+            "button_2_link": "",
+            "button_2_style": ""
           }
         }
       },
-      "block_order": ["column_wwu_product", "column_wwu_cx", "column_wwu_marketing"],
-      "custom_css": [".multicolumn-item {border: 1px solid #141413; padding: 32px !important;}"],
+      "block_order": [
+        "column_wwu_product",
+        "column_wwu_cx",
+        "column_wwu_marketing"
+      ],
+      "custom_css": [
+        ".multicolumn-item {border: 1px solid #141413; padding: 32px !important;}"
+      ],
+      "name": "Teams",
       "settings": {
-        "color_scheme": "default", "alignment": "left", "layout_desktop": "grid", "items_per_row_desktop": 3, "sm_media_aspect_ratio": "natural",
-        "items_per_row_tablet": 1, "layout_mobile": "grid", "media_aspect_ratio": "natural", "autoplay": false, "autoplay_speed": 5, "sliding_behavior": "all",
-        "custom_bg_color": "", "custom_card_bg_color": "", "custom_border_color": "", "custom_card_border_color": "", "custom_border_width": 1,
-        "custom_accent_color": "", "custom_heading_color": "", "custom_text_color": "",
-        "custom_btn_bg_color": "", "custom_btn_text_color": "", "custom_btn_border_color": "",
-        "md_padding_top": 40, "md_padding_bottom": 80, "padding_top": 24, "padding_bottom": 56
+        "color_scheme": "default",
+        "alignment": "left",
+        "layout_desktop": "grid",
+        "items_per_row_desktop": 3,
+        "sm_media_aspect_ratio": "natural",
+        "items_per_row_tablet": 1,
+        "layout_mobile": "grid",
+        "media_aspect_ratio": "natural",
+        "autoplay": false,
+        "autoplay_speed": 5,
+        "sliding_behavior": "all",
+        "custom_bg_color": "",
+        "custom_card_bg_color": "",
+        "custom_border_color": "",
+        "custom_card_border_color": "",
+        "custom_border_width": 1,
+        "custom_accent_color": "",
+        "custom_heading_color": "",
+        "custom_text_color": "",
+        "custom_btn_bg_color": "",
+        "custom_btn_text_color": "",
+        "custom_btn_border_color": "",
+        "md_padding_top": 40,
+        "md_padding_bottom": 80,
+        "padding_top": 24,
+        "padding_bottom": 56
       }
     },
     "rich_text_wwu_internship": {
       "type": "rich-text",
-      "name": "Internship",
       "blocks": {
         "title_wwu_intern": {
           "type": "title",
-          "settings": { "title": "Internship", "heading_tag": "h2", "sm_size_multiplier": "sm-size--default", "sm_margin_top": 0, "size_multiplier": "size--default", "margin_top": 0 }
+          "settings": {
+            "title": "Internship",
+            "heading_tag": "h2",
+            "sm_size_multiplier": "sm-size--default",
+            "sm_margin_top": 0,
+            "size_multiplier": "size--default",
+            "margin_top": 0
+          }
         },
         "text_wwu_intern": {
           "type": "text",
           "settings": {
             "text": "<p>Studying, or just getting started? Our internships give you a close-up look at how an accessories brand comes together. Come grow with us.</p><p><strong>You could join us as an intern in</strong><br/>design · production · content · marketing</p>",
-            "sm_size_multiplier": "sm-size--default", "sm_margin_top": 12, "size_multiplier": "size--default", "margin_top": 12
+            "sm_size_multiplier": "sm-size--default",
+            "sm_margin_top": 12,
+            "size_multiplier": "size--default",
+            "margin_top": 12
           }
         }
       },
-      "block_order": ["title_wwu_intern", "text_wwu_intern"],
+      "block_order": [
+        "title_wwu_intern",
+        "text_wwu_intern"
+      ],
+      "disabled": true,
+      "name": "Internship",
       "settings": {
-        "color_scheme": "default", "content_width": "default", "sm_content_position": "center", "sm_text_alignment": "center", "text_alignment": "center",
-        "custom_bg_color": "#f4efe6", "custom_card_bg_color": "", "custom_border_color": "", "custom_card_border_color": "", "custom_border_width": 0,
-        "custom_accent_color": "", "custom_heading_color": "#111111", "custom_text_color": "#111111",
-        "custom_btn_bg_color": "", "custom_btn_text_color": "", "custom_btn_border_color": "",
-        "md_padding_top": 72, "md_padding_bottom": 72, "padding_top": 48, "padding_bottom": 48
+        "color_scheme": "alternative-2",
+        "content_width": "default",
+        "sm_content_position": "center",
+        "sm_text_alignment": "left",
+        "text_alignment": "center",
+        "custom_bg_color": "#f4efe6",
+        "custom_card_bg_color": "",
+        "custom_border_color": "",
+        "custom_card_border_color": "",
+        "custom_border_width": 0,
+        "custom_accent_color": "",
+        "custom_heading_color": "#111111",
+        "custom_text_color": "#111111",
+        "custom_btn_bg_color": "",
+        "custom_btn_text_color": "",
+        "custom_btn_border_color": "",
+        "md_padding_top": 72,
+        "md_padding_bottom": 72,
+        "padding_top": 48,
+        "padding_bottom": 48
       }
     },
     "rich_text_wwu_apply": {
       "type": "rich-text",
-      "name": "How to apply",
       "blocks": {
         "subtitle_wwu_apply": {
           "type": "subtitle",
-          "settings": { "subtitle": "How to apply", "heading_tag": "h4", "sm_size_multiplier": "sm-size--default", "sm_margin_top": 0, "size_multiplier": "size--default", "margin_top": 0 }
+          "settings": {
+            "subtitle": "How to apply",
+            "heading_tag": "h4",
+            "sm_size_multiplier": "sm-size--default",
+            "sm_margin_top": 0,
+            "size_multiplier": "size--default",
+            "margin_top": 0
+          }
         },
         "title_wwu_apply": {
           "type": "title",
-          "settings": { "title": "Come say hello", "heading_tag": "h2", "sm_size_multiplier": "sm-size--default", "sm_margin_top": 8, "size_multiplier": "size--default", "margin_top": 8 }
+          "settings": {
+            "title": "Come say hello",
+            "heading_tag": "h2",
+            "sm_size_multiplier": "sm-size--default",
+            "sm_margin_top": 8,
+            "size_multiplier": "size--default",
+            "margin_top": 8
+          }
         },
         "text_wwu_apply": {
           "type": "text",
           "settings": {
             "text": "<p>Write to us at <a href=\"mailto:hello@houseofkiyaara.com\" title=\"mailto:hello@houseofkiyaara.com\">hello@houseofkiyaara.com</a> with your CV and a few lines on why Kiyaara feels like the right place for you and we'll be in touch if there's a fit.</p>",
-            "sm_size_multiplier": "sm-size--default", "sm_margin_top": 12, "size_multiplier": "size--default", "margin_top": 12
+            "sm_size_multiplier": "sm-size--default",
+            "sm_margin_top": 12,
+            "size_multiplier": "size--default",
+            "margin_top": 12
           }
         },
         "button_wwu_apply": {
           "type": "button",
-          "settings": { "button_label": "Apply Now", "button_sublabel": "", "button_link": "mailto:hello@houseofkiyaara.com", "button_style": "", "sm_size_multiplier": "sm-size--default", "sm_margin_top": 24, "size_multiplier": "size--default", "margin_top": 24 }
+          "settings": {
+            "button_label": "Apply Now",
+            "button_sublabel": "",
+            "button_link": "mailto:hello@houseofkiyaara.com",
+            "button_style": "",
+            "sm_size_multiplier": "sm-size--default",
+            "sm_margin_top": 24,
+            "size_multiplier": "size--default",
+            "margin_top": 24
+          }
         }
       },
-      "block_order": ["subtitle_wwu_apply", "title_wwu_apply", "text_wwu_apply", "button_wwu_apply"],
+      "block_order": [
+        "subtitle_wwu_apply",
+        "title_wwu_apply",
+        "text_wwu_apply",
+        "button_wwu_apply"
+      ],
+      "name": "How to apply",
       "settings": {
-        "color_scheme": "default", "content_width": "default", "sm_content_position": "center", "sm_text_alignment": "center", "text_alignment": "center",
-        "custom_bg_color": "", "custom_card_bg_color": "", "custom_border_color": "", "custom_card_border_color": "", "custom_border_width": 0,
-        "custom_accent_color": "", "custom_heading_color": "", "custom_text_color": "",
-        "custom_btn_bg_color": "#000000", "custom_btn_text_color": "#FFFFFF", "custom_btn_border_color": "",
-        "md_padding_top": 80, "md_padding_bottom": 80, "padding_top": 56, "padding_bottom": 56
+        "color_scheme": "default",
+        "content_width": "default",
+        "sm_content_position": "center",
+        "sm_text_alignment": "center",
+        "text_alignment": "center",
+        "custom_bg_color": "",
+        "custom_card_bg_color": "",
+        "custom_border_color": "",
+        "custom_card_border_color": "",
+        "custom_border_width": 0,
+        "custom_accent_color": "",
+        "custom_heading_color": "",
+        "custom_text_color": "",
+        "custom_btn_bg_color": "#000000",
+        "custom_btn_text_color": "#ffffff",
+        "custom_btn_border_color": "",
+        "md_padding_top": 80,
+        "md_padding_bottom": 80,
+        "padding_top": 56,
+        "padding_bottom": 56
       }
     }
   },
-  "order": ["main", "image_with_text_GPDGdB", "multicolumn_wwu_teams", "rich_text_wwu_internship", "rich_text_wwu_apply"]
+  "order": [
+    "main",
+    "image_with_text_GPDGdB",
+    "multicolumn_wwu_teams",
+    "rich_text_wwu_internship",
+    "rich_text_wwu_apply"
+  ]
 }
