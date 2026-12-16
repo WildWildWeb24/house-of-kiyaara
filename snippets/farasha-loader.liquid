@@ -1,0 +1,49 @@
+{%- comment -%}
+  HOK 2026-12-16: Farasha butterfly page loader.
+  - First page of a session only (sessionStorage), never in the theme editor.
+  - Uses the existing flap sprite (farrasha-butterfly-v-frames.png, frames 0-30), served as a
+    0.6x resized top crop so only the frames we need are downloaded.
+  - Page renders underneath; loader fades at DOMContentLoaded (min 0.4s, hard cap 0.9s).
+  - ?fl_debug=1 keeps it on screen for review.
+{%- endcomment -%}
+{%- unless request.design_mode or settings.farasha_loader_enable == false -%}
+  {%- assign fl_sheet = images['farrasha-butterfly-v-frames.png'] -%}
+  {%- if fl_sheet != blank -%}
+    {%- assign fl_src = fl_sheet | image_url: width: 1512, height: 379, crop: 'top' -%}
+    <script>try{if(sessionStorage.getItem('hokFl')&&location.search.indexOf('fl_debug')<0)document.documentElement.classList.add('fl-skip')}catch(e){}</script>
+    <style>
+      #farasha-loader{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:{{ settings.farasha_loader_bg | default: '#f6f2ec' }};transition:opacity .35s ease,visibility 0s linear .35s}
+      #farasha-loader.is-done{opacity:0;visibility:hidden;pointer-events:none}
+      .fl-skip #farasha-loader,.no-js #farasha-loader{display:none}
+      #farasha-loader .fl-b{width:93.6px;height:67.2px;background:url({{ fl_src }}) no-repeat;background-size:1512px 379.2px;background-position:-1045.2px -102px;animation:fl-float 1.4s ease-in-out infinite alternate}
+      @keyframes fl-float{from{transform:translateY(5px)}to{transform:translateY(-5px)}}
+      @media (prefers-reduced-motion:reduce){#farasha-loader .fl-b{animation:none}}
+    </style>
+    <div id="farasha-loader" aria-hidden="true"><div class="fl-b"></div></div>
+    <script>
+      (function(){
+        var d=document.documentElement,el=document.getElementById('farasha-loader');
+        if(!el)return;
+        var dbg=location.search.indexOf('fl_debug')>-1;
+        if(d.classList.contains('fl-skip')){el.remove();return;}
+        try{sessionStorage.setItem('hokFl','1')}catch(e){}
+        var b=el.firstChild,t0=performance.now(),raf,done=false,
+            rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function tick(t){
+          var f=Math.round(15+15*Math.sin((t-t0)/1000*2*Math.PI*2.2));
+          b.style.backgroundPosition=(-((f%9)*168+37.2))+'px '+(-(Math.floor(f/9)*94.8+7.2))+'px';
+          raf=requestAnimationFrame(tick);
+        }
+        if(!rm)raf=requestAnimationFrame(tick);
+        function hide(){
+          if(done||dbg)return;done=true;el.classList.add('is-done');
+          setTimeout(function(){cancelAnimationFrame(raf);el.remove();},400);
+        }
+        function ready(){setTimeout(hide,Math.max(0,400-(performance.now()-t0)));}
+        if(document.readyState!=='loading')ready();else document.addEventListener('DOMContentLoaded',ready);
+        setTimeout(hide,900);
+        addEventListener('pageshow',function(e){if(e.persisted)hide();});
+      })();
+    </script>
+  {%- endif -%}
+{%- endunless -%}
