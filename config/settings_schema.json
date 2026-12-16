@@ -2719,22 +2719,22 @@
     ]
   },
   {
-    "name": "Farasha loader",
+    "name": "Farasha splash",
     "settings": [
       {
         "type": "paragraph",
-        "content": "Butterfly loader shown on the first page of a visit. Hides as soon as the page is ready (max 0.9s). Add ?fl_debug=1 to any URL to keep it on screen for review."
+        "content": "Butterfly splash shown on the first page of a visit (about 2s, tap to skip). Add ?fl_debug=1 to any URL to keep it on screen for review."
       },
       {
         "type": "checkbox",
         "id": "farasha_loader_enable",
-        "label": "Show Farasha butterfly loader",
+        "label": "Show Farasha butterfly splash",
         "default": true
       },
       {
         "type": "color",
         "id": "farasha_loader_bg",
-        "label": "Loader background",
+        "label": "Splash background",
         "default": "#f6f2ec"
       }
     ]

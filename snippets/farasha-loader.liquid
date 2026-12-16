@@ -1,48 +1,63 @@
 {%- comment -%}
-  HOK 2026-12-16: Farasha butterfly page loader.
-  - First page of a session only (sessionStorage), never in the theme editor.
-  - Uses the existing flap sprite (farrasha-butterfly-v-frames.png, frames 0-30), served as a
-    0.6x resized top crop so only the frames we need are downloaded.
-  - Page renders underneath; loader fades at DOMContentLoaded (min 0.4s, hard cap 0.9s).
-  - ?fl_debug=1 keeps it on screen for review.
+  HOK 2026-12-16: Farasha butterfly SPLASH (first page of a session).
+  - Uses the About Farasha page's large in-place flap sheet (farrasha-butterfly-chapter-frames.png,
+    9x7 grid, frames 4-54), served resized (2160px wide, AVIF/WebP via Shopify CDN, ~310 KB).
+  - Shows once the sprite has loaded: flaps ~1.7s, then flies up and away as the site is revealed.
+  - If the sprite isn't ready within 1.2s the splash is skipped. Tap/click/any key skips it.
+  - Never in the theme editor. Reduced motion: still butterfly, short fade.
+  - ?fl_debug=1 keeps it on screen (flapping) for review.
 {%- endcomment -%}
 {%- unless request.design_mode or settings.farasha_loader_enable == false -%}
-  {%- assign fl_sheet = images['farrasha-butterfly-v-frames.png'] -%}
+  {%- assign fl_sheet = images['farrasha-butterfly-chapter-frames.png'] -%}
   {%- if fl_sheet != blank -%}
-    {%- assign fl_src = fl_sheet | image_url: width: 1512, height: 379, crop: 'top' -%}
+    {%- assign fl_src = fl_sheet | image_url: width: 2160 -%}
     <script>try{if(sessionStorage.getItem('hokFl')&&location.search.indexOf('fl_debug')<0)document.documentElement.classList.add('fl-skip')}catch(e){}</script>
     <style>
-      #farasha-loader{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:{{ settings.farasha_loader_bg | default: '#f6f2ec' }};transition:opacity .35s ease,visibility 0s linear .35s}
-      #farasha-loader.is-done{opacity:0;visibility:hidden;pointer-events:none}
-      .fl-skip #farasha-loader,.no-js #farasha-loader{display:none}
-      #farasha-loader .fl-b{width:93.6px;height:67.2px;background:url({{ fl_src }}) no-repeat;background-size:1512px 379.2px;background-position:-1045.2px -102px;animation:fl-float 1.4s ease-in-out infinite alternate}
-      @keyframes fl-float{from{transform:translateY(5px)}to{transform:translateY(-5px)}}
-      @media (prefers-reduced-motion:reduce){#farasha-loader .fl-b{animation:none}}
+      #farasha-splash{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:{{ settings.farasha_loader_bg | default: '#f6f2ec' }};cursor:pointer;transition:opacity .6s ease .15s,visibility 0s linear .75s}
+      #farasha-splash.is-done{opacity:0;visibility:hidden;pointer-events:none}
+      .fl-skip #farasha-splash,.no-js #farasha-splash{display:none}
+      #farasha-splash .fl-b{width:min(86vw,400px);aspect-ratio:16/9;background:url({{ fl_src }}) no-repeat;background-size:900% 700%;background-position:25% 66.667%;opacity:0;transform:translateY(8px) scale(.94);transition:opacity .35s ease,transform .5s ease}
+      #farasha-splash.is-ready .fl-b{opacity:1;transform:none}
+      #farasha-splash.is-leaving .fl-b{transition:transform .75s cubic-bezier(.5,0,.75,.2),opacity .6s ease .15s;transform:translate(6vw,-62vh) scale(.45) rotate(-8deg);opacity:0}
+      @media (prefers-reduced-motion:reduce){#farasha-splash .fl-b,#farasha-splash.is-leaving .fl-b{transition:opacity .3s ease;transform:none}}
     </style>
-    <div id="farasha-loader" aria-hidden="true"><div class="fl-b"></div></div>
+    <div id="farasha-splash" aria-hidden="true"><div class="fl-b"></div></div>
     <script>
       (function(){
-        var d=document.documentElement,el=document.getElementById('farasha-loader');
+        var d=document.documentElement,el=document.getElementById('farasha-splash');
         if(!el)return;
-        var dbg=location.search.indexOf('fl_debug')>-1;
         if(d.classList.contains('fl-skip')){el.remove();return;}
         try{sessionStorage.setItem('hokFl','1')}catch(e){}
-        var b=el.firstChild,t0=performance.now(),raf,done=false,
-            rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-        function tick(t){
-          var f=Math.round(15+15*Math.sin((t-t0)/1000*2*Math.PI*2.2));
-          b.style.backgroundPosition=(-((f%9)*168+37.2))+'px '+(-(Math.floor(f/9)*94.8+7.2))+'px';
-          raf=requestAnimationFrame(tick);
+        var dbg=location.search.indexOf('fl_debug')>-1,
+            rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,
+            b=el.firstChild,raf,t0,ended=false,started=false,PERIOD=1300,HOLD=rm?800:1700;
+        function frame(t){
+          var f=Math.round(29-25*Math.cos((t-t0)/PERIOD*2*Math.PI));
+          b.style.backgroundPosition=((f%9)/8*100)+'% '+(Math.floor(f/9)/6*100)+'%';
+          raf=requestAnimationFrame(frame);
         }
-        if(!rm)raf=requestAnimationFrame(tick);
-        function hide(){
-          if(done||dbg)return;done=true;el.classList.add('is-done');
-          setTimeout(function(){cancelAnimationFrame(raf);el.remove();},400);
+        function end(){
+          if(ended)return;ended=true;
+          el.classList.add('is-leaving','is-done');
+          setTimeout(function(){cancelAnimationFrame(raf);el.remove();},1000);
         }
-        function ready(){setTimeout(hide,Math.max(0,400-(performance.now()-t0)));}
-        if(document.readyState!=='loading')ready();else document.addEventListener('DOMContentLoaded',ready);
-        setTimeout(hide,900);
-        addEventListener('pageshow',function(e){if(e.persisted)hide();});
+        function start(){
+          if(started||ended)return;started=true;
+          el.classList.add('is-ready');t0=performance.now();
+          if(!rm)raf=requestAnimationFrame(frame);
+          if(!dbg)setTimeout(end,HOLD);
+        }
+        var img=new Image();
+        img.onload=start;img.onerror=end;
+        img.src={{ fl_src | json }};
+        if(img.complete)start();
+        if(!dbg){
+          setTimeout(function(){if(!started)end();},1200);
+          setTimeout(end,4000);
+        }
+        el.addEventListener('click',end);
+        addEventListener('keydown',end,{once:true});
+        addEventListener('pageshow',function(e){if(e.persisted)end();});
       })();
     </script>
   {%- endif -%}
