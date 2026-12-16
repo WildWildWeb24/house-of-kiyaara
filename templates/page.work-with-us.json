@@ -11,10 +11,82 @@
   "sections": {
     "main": {
       "type": "main-page",
-      "settings": {}
+      "disabled": true,
+      "settings": {
+        "color_scheme": "",
+        "heading_text_align": "left",
+        "sm_size_multiplier": "sm-size--default",
+        "size_multiplier": "size--default"
+      }
+    },
+    "collection_list_VV9UNX": {
+      "type": "collection-list",
+      "blocks": {
+        "section_header_9caYgW": {
+          "type": "section_header",
+          "settings": {
+            "subtitle": "Subheading",
+            "title": "Section heading",
+            "text": "",
+            "text_alignment": "left",
+            "subtitle_tag": "h3",
+            "title_tag": "h2",
+            "sm_size_multiplier": "sm-size--default",
+            "size_multiplier": "size--default"
+          }
+        },
+        "collection_pUmfgD": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "card_bg": "bg-solid"
+          }
+        },
+        "collection_N7PG3e": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "card_bg": "bg-solid"
+          }
+        },
+        "collection_YMFkMY": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "card_bg": "bg-solid"
+          }
+        },
+        "collection_tGtnhq": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "card_bg": "bg-solid"
+          }
+        }
+      },
+      "block_order": [
+        "section_header_9caYgW",
+        "collection_pUmfgD",
+        "collection_N7PG3e",
+        "collection_YMFkMY",
+        "collection_tGtnhq"
+      ],
+      "name": "t:sections.collection-list.name",
+      "settings": {
+        "color_scheme": "",
+        "layout_desktop": "grid",
+        "collections_per_row_desktop": 4,
+        "collections_per_row_tablet": 4,
+        "layout_mobile": "slide peek",
+        "collections_per_row_mobile": 1,
+        "autoplay": false,
+        "autoplay_speed": 5,
+        "sliding_behavior": "all"
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "collection_list_VV9UNX"
   ]
 }
