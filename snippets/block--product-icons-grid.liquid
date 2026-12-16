@@ -15,8 +15,9 @@
     assign use_mf = true
   endif
 
-  # Base tile shape: first image's aspect ratio, so video tiles match image tiles
-  assign tile_ratio = 1
+  # Base tile shape: first image's aspect ratio, so video tiles match image tiles.
+  # Default 0.8 (4:5) = the shape of every HOK influencer image, used when a product has only videos.
+  assign tile_ratio = 0.8
   if use_mf
     for i in (1..4)
       assign key = 'influencer_img_0' | append: i
