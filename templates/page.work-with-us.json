@@ -11,6 +11,22 @@
   "sections": {
     "main": {
       "type": "main-page",
+      "blocks": {
+        "custom_spacing_XdtqUj": {
+          "type": "custom_spacing",
+          "settings": {
+            "sm_margin_top": 0,
+            "sm_padding_top": 0,
+            "sm_padding_bottom": 0,
+            "margin_top": 0,
+            "padding_top": 0,
+            "padding_bottom": 0
+          }
+        }
+      },
+      "block_order": [
+        "custom_spacing_XdtqUj"
+      ],
       "disabled": true,
       "settings": {
         "color_scheme": "",
@@ -19,74 +35,91 @@
         "size_multiplier": "size--default"
       }
     },
-    "collection_list_VV9UNX": {
-      "type": "collection-list",
+    "image_with_text_GPDGdB": {
+      "type": "image-with-text",
       "blocks": {
-        "section_header_9caYgW": {
-          "type": "section_header",
+        "image_QDVa3P": {
+          "type": "image",
           "settings": {
-            "subtitle": "Subheading",
-            "title": "Section heading",
-            "text": "",
-            "text_alignment": "left",
-            "subtitle_tag": "h3",
-            "title_tag": "h2",
+            "media_toggle": "show_image",
+            "media_aspect_ratio": "natural",
+            "video_autoplay": true,
+            "video_controls": false,
+            "show_floating_badge": true,
+            "badge_subtitle": "",
+            "badge_text": ""
+          }
+        },
+        "title_qhqcp8": {
+          "type": "title",
+          "settings": {
+            "title": "Work with us",
+            "heading_tag": "h1",
+            "sm_size_multiplier": "sm-size--huge",
+            "sm_margin_top": 8,
+            "size_multiplier": "size--huge",
+            "margin_top": 4
+          }
+        },
+        "text_JBLeGc": {
+          "type": "text",
+          "settings": {
+            "text": "<p>At House of Kiyaara, we believe joy is something you carry every day. Every bag, wallet and scarf we make starts as a hand-painted artwork, and it goes through a lot of hands before it reaches our customers.</p><p>We're a small, close team of artists, designers, makers and storytellers, building a brand that's proudly rooted in India. Love what you do, care about the people you do it with, and like getting the little things right? Come say hello.</p>",
             "sm_size_multiplier": "sm-size--default",
-            "size_multiplier": "size--default"
+            "sm_margin_top": 12,
+            "size_multiplier": "size--default",
+            "margin_top": 12
           }
         },
-        "collection_pUmfgD": {
-          "type": "collection",
+        "button_braeDj": {
+          "type": "button",
           "settings": {
-            "collection": "",
-            "card_bg": "bg-solid"
-          }
-        },
-        "collection_N7PG3e": {
-          "type": "collection",
-          "settings": {
-            "collection": "",
-            "card_bg": "bg-solid"
-          }
-        },
-        "collection_YMFkMY": {
-          "type": "collection",
-          "settings": {
-            "collection": "",
-            "card_bg": "bg-solid"
-          }
-        },
-        "collection_tGtnhq": {
-          "type": "collection",
-          "settings": {
-            "collection": "",
-            "card_bg": "bg-solid"
+            "button_label": "Apply Now",
+            "button_link": "",
+            "button_style": "",
+            "sm_size_multiplier": "sm-size--default",
+            "sm_margin_top": 24,
+            "size_multiplier": "size--default",
+            "margin_top": 24
           }
         }
       },
       "block_order": [
-        "section_header_9caYgW",
-        "collection_pUmfgD",
-        "collection_N7PG3e",
-        "collection_YMFkMY",
-        "collection_tGtnhq"
+        "image_QDVa3P",
+        "title_qhqcp8",
+        "text_JBLeGc",
+        "button_braeDj"
       ],
-      "name": "t:sections.collection-list.name",
+      "name": "t:sections.image-with-text.name",
       "settings": {
-        "color_scheme": "",
-        "layout_desktop": "grid",
-        "collections_per_row_desktop": 4,
-        "collections_per_row_tablet": 4,
-        "layout_mobile": "slide peek",
-        "collections_per_row_mobile": 1,
-        "autoplay": false,
-        "autoplay_speed": 5,
-        "sliding_behavior": "all"
+        "color_scheme": "default",
+        "media_position": "media_last",
+        "media_width": "7",
+        "desktop_alignment": "left",
+        "vertical_position": "col-align-items-center",
+        "sm_full_width_buttons": false,
+        "mobile_alignment": "left",
+        "full_width_buttons": false,
+        "custom_bg_color": "",
+        "custom_card_bg_color": "",
+        "custom_border_color": "",
+        "custom_card_border_color": "",
+        "custom_border_width": 1,
+        "custom_accent_color": "",
+        "custom_heading_color": "",
+        "custom_text_color": "",
+        "custom_btn_bg_color": "#000000",
+        "custom_btn_text_color": "#FFFFFF",
+        "custom_btn_border_color": "",
+        "md_padding_top": 80,
+        "md_padding_bottom": 80,
+        "padding_top": 48,
+        "padding_bottom": 48
       }
     }
   },
   "order": [
     "main",
-    "collection_list_VV9UNX"
+    "image_with_text_GPDGdB"
   ]
 }
