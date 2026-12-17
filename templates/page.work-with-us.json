@@ -43,7 +43,7 @@
           "settings": {
             "media_toggle": "show_image",
             "media_aspect_ratio": "natural",
-            "image": "shopify://shop_images/1000113435.jpg",
+            "image": "shopify://shop_images/Work_with_us_Banner.webp",
             "video_autoplay": true,
             "video_controls": false,
             "show_floating_badge": true,
