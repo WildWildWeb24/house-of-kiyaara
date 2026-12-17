@@ -119,7 +119,6 @@
     },
     "multicolumn_wwu_teams": {
       "type": "multicolumn",
-      "name": "Teams",
       "blocks": {
         "column_wwu_product": {
           "type": "column",
@@ -159,8 +158,8 @@
             "press_date": "",
             "video_autoplay": true,
             "video_controls": false,
-            "title": "Marketing, content & communications",
-            "text": "<p>Our storytellers. This team brings Kiyaara to life through campaigns, photographs, words, creators and community, wherever people find us.</p><p><strong>You could join us as</strong></p><ul><li>Graphic designer</li><li>Marketing manager</li><li>Content &amp; communications manager</li><li>Performance marketing manager</li></ul>",
+            "title": "Internship",
+            "text": "<p>Studying, or just getting started? Our internships give you a close-up look at how an accessories brand comes together. Come grow with us.</p><p><strong>You could join us as</strong></p><ul><li>Design</li><li>Production</li><li>Content</li><li>Marketing</li></ul>",
             "button_label": "",
             "button_link": "",
             "button_style": "",
@@ -176,13 +175,14 @@
         "column_wwu_marketing"
       ],
       "custom_css": [
-        ".gridy-track{gap:24px}",
-        ".multicolumn-item{border:1px solid #141413;padding:36px!important;display:flex;flex-flow:column}",
-        ".blocks-rte{display:flex;flex-flow:column;flex:1}",
-        ".blocks-rte p:has(strong){margin:auto 0 0!important;padding:12px 0 6px;border-top:1px solid #d9cfbe}",
-        ".blocks-rte ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-content:start;gap:4px;min-height:72px}",
-        ".blocks-rte li{margin:0!important;padding:2px 6px!important;border:1px solid #d9cfbe;font-size:11px}"
+        ".gridy-track {gap: 24px;}",
+        ".multicolumn-item {border: 1px solid #141413; padding: 36px !important; display: flex; flex-flow: column;}",
+        ".blocks-rte {display: flex; flex-flow: column; flex: 1;}",
+        ".blocks-rte p:has(strong) {margin: auto 0 0 !important; padding: 12px 0 6px; border-top: 1px solid #d9cfbe;}",
+        ".blocks-rte ul {list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-content: start; gap: 4px; min-height: 72px;}",
+        ".blocks-rte li {margin: 0 !important; padding: 2px 6px !important; border: 1px solid #d9cfbe; font-size: 11px;}"
       ],
+      "name": "Teams",
       "settings": {
         "color_scheme": "default",
         "alignment": "left",
@@ -214,7 +214,6 @@
     },
     "rich_text_wwu_internship": {
       "type": "multicolumn",
-      "name": "Internship",
       "blocks": {
         "column_wwu_intern_text": {
           "type": "column",
@@ -222,8 +221,8 @@
             "press_date": "",
             "video_autoplay": true,
             "video_controls": false,
-            "title": "Internship",
-            "text": "<p>Studying, or just getting started? Our internships give you a close-up look at how an accessories brand comes together. Come grow with us.</p>",
+            "title": "Marketing, content & communications",
+            "text": "<p>Our storytellers. This team brings Kiyaara to life through campaigns, photographs, words, creators and community, wherever people find us.</p>",
             "button_label": "",
             "button_link": "",
             "button_style": "",
@@ -239,7 +238,7 @@
             "video_autoplay": true,
             "video_controls": false,
             "title": "",
-            "text": "<p><strong>You could join us as an intern in</strong></p><ul><li>Design</li><li>Production</li><li>Content</li><li>Marketing</li></ul>",
+            "text": "<p><strong>You could join us as an intern in</strong></p><ul><li>Graphic designer</li><li>Marketing manager</li><li>Content & communications manager</li><li>Performance marketing manager</li></ul>",
             "button_label": "",
             "button_link": "",
             "button_style": "",
@@ -254,12 +253,13 @@
         "column_wwu_intern_areas"
       ],
       "custom_css": [
-        ".gridy-track{align-items:center;gap:48px}",
-        ".blocks-title{font-size:36px}",
-        ".blocks-rte ul{list-style:none;margin:10px 0 0!important;padding:0!important;display:grid;grid-template-columns:1fr 1fr;gap:8px}",
-        ".blocks-rte li{margin:0!important;padding:6px 14px!important;border:1px solid #6b645b;font-size:18px;font-weight:200}",
-        ".blocks-rte li::before{display:none}"
+        ".gridy-track {align-items: center; gap: 48px;}",
+        ".blocks-title {font-size: 36px;}",
+        ".blocks-rte ul {list-style: none; margin: 10px 0 0 !important; padding: 0 !important; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;}",
+        ".blocks-rte li {margin: 0 !important; padding: 6px 14px !important; border: 1px solid #6b645b; font-size: 18px; font-weight: 200;}",
+        ".blocks-rte li::before {display: none;}"
       ],
+      "name": "Internship",
       "settings": {
         "color_scheme": "alternative-2",
         "alignment": "left",
