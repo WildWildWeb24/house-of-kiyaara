@@ -119,6 +119,7 @@
     },
     "multicolumn_wwu_teams": {
       "type": "multicolumn",
+      "name": "Teams",
       "blocks": {
         "column_wwu_product": {
           "type": "column",
@@ -127,7 +128,7 @@
             "video_autoplay": true,
             "video_controls": false,
             "title": "Product",
-            "text": "<p>Where it all begins. Our product team takes an idea from a brushstroke to a finished bag, wallet or scarf. Along the way they work hand in hand with our artists, material suppliers and production partners, so every piece feels like Kiyaara.</p><p><strong>You could join us as</strong><br/>a designer · a sourcing lead · a merchandiser · a production lead</p>",
+            "text": "<p>Where it all begins. Our product team takes an idea from a brushstroke to a finished bag, wallet or scarf. Along the way they work hand in hand with our artists, material suppliers and production partners, so every piece feels like Kiyaara.</p><p><strong>You could join us as</strong></p><ul><li>Designer</li><li>Sourcing lead</li><li>Merchandiser</li><li>Production lead</li></ul>",
             "button_label": "",
             "button_link": "",
             "button_style": "",
@@ -143,7 +144,7 @@
             "video_autoplay": true,
             "video_controls": false,
             "title": "Customer experience",
-            "text": "<p>Most people meet Kiyaara online, at our pop-ups or over a WhatsApp chat. This team makes each of those moments feel warm and personal, whether that's helping someone choose the right bag or packing an order with care.</p><p><strong>You could join us as</strong><br/>an e-commerce lead · a customer care lead · a pop-up &amp; events lead</p>",
+            "text": "<p>Most people meet Kiyaara online, at our pop-ups or over a WhatsApp chat. This team makes each of those moments feel warm and personal, whether that's helping someone choose the right bag or packing an order with care.</p><p><strong>You could join us as</strong></p><ul><li>E-commerce lead</li><li>Customer care lead</li><li>Pop-up &amp; events lead</li></ul>",
             "button_label": "",
             "button_link": "",
             "button_style": "",
@@ -159,7 +160,7 @@
             "video_autoplay": true,
             "video_controls": false,
             "title": "Marketing, content & communications",
-            "text": "<p>Our storytellers. This team brings Kiyaara to life through campaigns, photographs, words, creators and community, wherever people find us.</p><p><strong>You could join us as</strong><br/>a graphic designer · a content &amp; communications manager · a marketing manager · a performance marketing manager</p>",
+            "text": "<p>Our storytellers. This team brings Kiyaara to life through campaigns, photographs, words, creators and community, wherever people find us.</p><p><strong>You could join us as</strong></p><ul><li>Graphic designer</li><li>Content &amp; communications manager</li><li>Marketing manager</li><li>Performance marketing manager</li></ul>",
             "button_label": "",
             "button_link": "",
             "button_style": "",
@@ -175,9 +176,13 @@
         "column_wwu_marketing"
       ],
       "custom_css": [
-        ".multicolumn-item {border: 1px solid #141413; padding: 32px !important;}"
+        ".gridy-track{gap:24px}",
+        ".multicolumn-item{border:1px solid #141413;padding:36px!important;display:flex;flex-direction:column}",
+        ".blocks-rte{display:flex;flex-direction:column;flex:1}",
+        ".blocks-rte p:has(strong){margin-top:auto;padding-top:20px;border-top:1px solid #d9cfbe;font-size:11px;letter-spacing:.1em;text-transform:uppercase}",
+        ".blocks-rte ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}",
+        ".blocks-rte li{margin:0;padding:5px 12px;border:1px solid #d9cfbe}"
       ],
-      "name": "Teams",
       "settings": {
         "color_scheme": "default",
         "alignment": "left",
@@ -208,41 +213,66 @@
       }
     },
     "rich_text_wwu_internship": {
-      "type": "rich-text",
+      "type": "multicolumn",
+      "name": "Internship",
       "blocks": {
-        "title_wwu_intern": {
-          "type": "title",
+        "column_wwu_intern_text": {
+          "type": "column",
           "settings": {
+            "press_date": "",
+            "video_autoplay": true,
+            "video_controls": false,
             "title": "Internship",
-            "heading_tag": "h2",
-            "sm_size_multiplier": "sm-size--default",
-            "sm_margin_top": 0,
-            "size_multiplier": "size--default",
-            "margin_top": 0
+            "text": "<p>Studying, or just getting started? Our internships give you a close-up look at how an accessories brand comes together. Come grow with us.</p>",
+            "button_label": "",
+            "button_link": "",
+            "button_style": "",
+            "button_2_label": "",
+            "button_2_link": "",
+            "button_2_style": ""
           }
         },
-        "text_wwu_intern": {
-          "type": "text",
+        "column_wwu_intern_areas": {
+          "type": "column",
           "settings": {
-            "text": "<p>Studying, or just getting started? Our internships give you a close-up look at how an accessories brand comes together. Come grow with us.</p><p><strong>You could join us as an intern in</strong><br/>design · production · content · marketing</p>",
-            "sm_size_multiplier": "sm-size--default",
-            "sm_margin_top": 12,
-            "size_multiplier": "size--default",
-            "margin_top": 12
+            "press_date": "",
+            "video_autoplay": true,
+            "video_controls": false,
+            "title": "",
+            "text": "<p><strong>You could join us as an intern in</strong></p><ul><li>Design</li><li>Production</li><li>Content</li><li>Marketing</li></ul>",
+            "button_label": "",
+            "button_link": "",
+            "button_style": "",
+            "button_2_label": "",
+            "button_2_link": "",
+            "button_2_style": ""
           }
         }
       },
       "block_order": [
-        "title_wwu_intern",
-        "text_wwu_intern"
+        "column_wwu_intern_text",
+        "column_wwu_intern_areas"
       ],
-      "name": "Internship",
+      "custom_css": [
+        ".gridy-track{align-items:center;gap:48px}",
+        ".blocks-title{font-size:36px}",
+        ".blocks-rte strong{font-weight:inherit;font-size:11px;letter-spacing:.12em;text-transform:uppercase}",
+        ".blocks-rte ul{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}",
+        ".blocks-rte li{margin:0;padding:18px 20px;border:1px solid #6b645b;font-size:22px;font-weight:200}",
+        ".blocks-rte li::before{display:none}"
+      ],
       "settings": {
         "color_scheme": "alternative-2",
-        "content_width": "default",
-        "sm_content_position": "center",
-        "sm_text_alignment": "left",
-        "text_alignment": "center",
+        "alignment": "left",
+        "layout_desktop": "grid",
+        "items_per_row_desktop": 2,
+        "sm_media_aspect_ratio": "natural",
+        "items_per_row_tablet": 1,
+        "layout_mobile": "grid",
+        "media_aspect_ratio": "natural",
+        "autoplay": false,
+        "autoplay_speed": 5,
+        "sliding_behavior": "all",
         "custom_bg_color": "#f4efe6",
         "custom_card_bg_color": "",
         "custom_border_color": "",
