@@ -606,6 +606,12 @@
       "label_7": "THE FARASHA COLLECTION",
       "start": "Start your Journey"
     }
+  },
+  "shopify": {
+    "checkout": {
+      "shop_policies": {
+        "refund_policy": "Refund and Return Policy "
+      }
+    }
   }
 }
-
