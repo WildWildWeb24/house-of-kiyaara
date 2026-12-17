@@ -76,7 +76,7 @@
           "type": "button",
           "settings": {
             "button_label": "Apply Now",
-            "button_link": "mailto:hello@houseofkiyaara.com",
+            "button_link": "mailto:career@houseofkiyaara.com",
             "button_style": "",
             "sm_size_multiplier": "sm-size--default",
             "sm_margin_top": 24,
@@ -318,7 +318,7 @@
         "text_wwu_apply": {
           "type": "text",
           "settings": {
-            "text": "<p>Write to us at <a href=\"mailto:hello@houseofkiyaara.com\" title=\"mailto:hello@houseofkiyaara.com\">hello@houseofkiyaara.com</a> with your CV and a few lines on why Kiyaara feels like the right place for you and we'll be in touch if there's a fit.</p>",
+            "text": "<p>Write to us at <a href=\"mailto:career@houseofkiyaara.com\" target=\"_blank\" title=\"mailto:career@houseofkiyaara.com\">career@houseofkiyaara.com </a>with your CV and a few lines on why Kiyaara feels like the right place for you and we'll be in touch if there's a fit.</p>",
             "sm_size_multiplier": "sm-size--default",
             "sm_margin_top": 12,
             "size_multiplier": "size--default",
@@ -330,7 +330,7 @@
           "settings": {
             "button_label": "Apply Now",
             "button_sublabel": "",
-            "button_link": "mailto:hello@houseofkiyaara.com",
+            "button_link": "mailto:career@houseofkiyaara.com",
             "button_style": "",
             "sm_size_multiplier": "sm-size--default",
             "sm_margin_top": 24,
