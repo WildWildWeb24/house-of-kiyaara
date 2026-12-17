@@ -1,4 +1,4 @@
- /*
+/*
  * ------------------------------------------------------------
  * IMPORTANT: The contents of this file are auto-generated.
  *
@@ -43,6 +43,7 @@
           "settings": {
             "media_toggle": "show_image",
             "media_aspect_ratio": "natural",
+            "image": "shopify://shop_images/Muse_Twilly_Midnight_Blue_Influencer_01.webp",
             "video_autoplay": true,
             "video_controls": false,
             "show_floating_badge": true,
