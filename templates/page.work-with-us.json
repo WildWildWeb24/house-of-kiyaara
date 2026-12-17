@@ -1,4 +1,4 @@
-/*
+ /*
  * ------------------------------------------------------------
  * IMPORTANT: The contents of this file are auto-generated.
  *
@@ -255,8 +255,8 @@
       "custom_css": [
         ".gridy-track {align-items: center; gap: 48px;}",
         ".blocks-title {font-size: 36px;}",
-        ".blocks-rte ul {list-style: none; margin: 10px 0 0 !important; padding: 0 !important; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;}",
-        ".blocks-rte li {margin: 0 !important; padding: 6px 14px !important; border: 1px solid #6b645b; font-size: 18px; font-weight: 200;}",
+        ".blocks-rte ul {list-style: none; margin: 10px 0 0 !important; padding: 0 !important; display: grid; grid-template-columns: 1fr 1fr; gap: 6px;}",
+        ".blocks-rte li {margin: 0 !important; padding: 4px 10px !important; border: 1px solid #6b645b; font-size: 13px;}",
         ".blocks-rte li::before {display: none;}"
       ],
       "name": "Internship",
