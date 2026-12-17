@@ -1057,5 +1057,12 @@
         }
       }
     }
+  },
+  "platform_customizations": {
+    "custom_css": [
+      "body .shopify-policy__container {max-width: 1000px; padding-left: 24px; padding-right: 24px; margin: 0 auto;}",
+      "body .shopify-policy__title {margin-bottom: 48px;}",
+      "@media (max-width: 749px) {body .shopify-policy__title {margin-bottom: 32px; } body .shopify-policy__container {padding-left: 16px; padding-right: 16px; }}"
+    ]
   }
 }
