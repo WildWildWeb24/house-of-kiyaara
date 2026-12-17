@@ -1060,9 +1060,9 @@
   },
   "platform_customizations": {
     "custom_css": [
-      "body .shopify-policy__container {max-width: 1000px; padding-left: 24px; padding-right: 24px; margin: 0 auto;}",
-      "body .shopify-policy__title {margin-bottom: 48px;}",
-      "@media (max-width: 749px) {body .shopify-policy__title {margin-bottom: 32px; } body .shopify-policy__container {padding-left: 16px; padding-right: 16px; }}"
+      "body .shopify-policy__container {max-width: 1000px !important; padding-left: 24px !important; padding-right: 24px !important; margin: 0 auto !important;}",
+      "body .shopify-policy__title {margin-top: 40px !important; margin-bottom: 48px !important;}",
+      "@media (max-width: 749px) {body .shopify-policy__container {padding-left: 16px !important; padding-right: 16px !important; } body .shopify-policy__title {margin-top: 24px !important; margin-bottom: 32px !important; }}"
     ]
   }
 }
