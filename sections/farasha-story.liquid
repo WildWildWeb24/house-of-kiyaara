@@ -25,7 +25,7 @@
   </div></div>
   <div class="sun-bloom" data-role="sunBloom" aria-hidden="true"></div>
   <div class="white-finish" data-role="whiteFinish" aria-hidden="true"></div>
-  <video class="finale-background-video" data-role="finaleVideo" loop muted playsinline preload="auto" src="{% if section.settings.finale_video != blank %}{{ section.settings.finale_video.sources[1].url | default: section.settings.finale_video.sources[0].url }}{% elsif section.settings.finale_video_url != blank %}{{ section.settings.finale_video_url }}{% else %}{{ 'farrasha-finale-video.mp4' | file_url }}{% endif %}"></video>
+  <video class="finale-background-video" data-role="finaleVideo" loop muted playsinline preload="none" src="{% if section.settings.finale_video != blank %}{{ section.settings.finale_video.sources[1].url | default: section.settings.finale_video.sources[0].url }}{% elsif section.settings.finale_video_url != blank %}{{ section.settings.finale_video_url }}{% else %}{{ 'farrasha-finale-video.mp4' | file_url }}{% endif %}"></video>
   <div class="finale-video-shade" data-role="finaleShade"></div>
   <img class="finale-background-poster" data-role="finalePoster" src="{% if section.settings.finale_video_poster != blank %}{{ section.settings.finale_video_poster | image_url: width: 1920 }}{% else %}{{ 'farrasha-video-poster.png' | file_url }}{% endif %}" width="1920" height="1080" alt="">
   <div class="chapters" data-role="chapters"></div>

@@ -23,12 +23,16 @@ const finalePoster=root.querySelector('[data-role="finalePoster"]');
 let videoReady=false,videoWanted=false;
 if(finaleVideo){
  finaleVideo.muted=true;
- const initPlay=finaleVideo.play();
- if(initPlay)initPlay.then(()=>{videoReady=true;}).catch(()=>{});
  listen(finaleVideo,'loadeddata',()=>{videoReady=true;});
  listen(finaleVideo,'canplay',()=>{videoReady=true;});
  listen(finaleVideo,'playing',()=>{videoReady=true;});
  listen(finaleVideo,'error',()=>{videoReady=false;});
+}
+// HOK 2026-12-19: the ending video starts downloading two chapters before the end, not when the page opens
+let videoPrimed=false;
+function primeFinaleVideo(target){
+ if(!finaleVideo||videoPrimed||target<chapters.length-3)return;
+ videoPrimed=true;finaleVideo.preload='auto';finaleVideo.load();
 }
 function updateFinaleVideo(){
  if(!finaleVideo)return;
@@ -153,6 +157,7 @@ function go(target){
  if(target>=chapters.length){leave();return;}
  if(Math.abs(story.getBoundingClientRect().top-headerOffset())>12)window.scrollTo({top:window.scrollY+story.getBoundingClientRect().top-headerOffset(),behavior:'instant'});
  from=current;to=target;progress=0;busy=true;transitionStart=performance.now();duration=reduced.matches?180:(from===lastIdx||to===lastIdx?config.finaleMs:((from<6)!==(to<6)?config.finaleMs*1.8:config.transitionMs));
+ primeFinaleVideo(target);
  nodes[from].classList.add('active');nodes[to].classList.add('active');nodes[from].inert=true;nodes[to].inert=true;
 }
 function leave(){if(busy)return;window.scrollTo({top:window.scrollY+story.getBoundingClientRect().bottom-headerOffset(),behavior:reduced.matches?'instant':'smooth'});}

@@ -50,14 +50,13 @@
     position: absolute;
     inset: 0;
     z-index: -2;
-    background-image: var(--footer-bg-mobile, none);
+    /* HOK 2026-12-19: the pattern is fetched only when the footer is near the screen (class added by the script below) */
     background-size: cover;
     background-position: center {{ section.settings.bg_focal | default: 'center' }};
     background-repeat: no-repeat;
   }
   @media screen and (min-width: 750px) {
     #SiteFooter-{{ section.id }} .footer-bg {
-      background-image: var(--footer-bg-desktop, var(--footer-bg-mobile, none));
     }
   }
   #SiteFooter-{{ section.id }} .footer-bg::after {
@@ -245,6 +244,15 @@
   #SiteFooter-{{ section.id }} .footer-back-to-top__icon svg {
     width: 14px;
     height: 14px;
+  }
+
+  #SiteFooter-{{ section.id }}.footer-bg-near .footer-bg {
+    background-image: var(--footer-bg-mobile, none);
+  }
+  @media screen and (min-width: 750px) {
+    #SiteFooter-{{ section.id }}.footer-bg-near .footer-bg {
+      background-image: var(--footer-bg-desktop, var(--footer-bg-mobile, none));
+    }
   }
 {%- endstyle -%}
 
@@ -551,6 +559,19 @@
 
   </div>
 </footer>
+{%- if has_bg_image %}
+<script>
+  (function () {
+    var footer = document.getElementById('SiteFooter-{{ section.id }}');
+    if (!footer) return;
+    if (!('IntersectionObserver' in window)) { footer.classList.add('footer-bg-near'); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) { footer.classList.add('footer-bg-near'); io.disconnect(); }
+    }, { rootMargin: '800px' });
+    io.observe(footer);
+  })();
+</script>
+{%- endif %}
 
 {%- if section.settings.newsletter_title != blank or section.settings.newsletter_description != blank -%}
 <script>

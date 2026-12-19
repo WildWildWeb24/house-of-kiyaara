@@ -75,7 +75,8 @@
             {%- endif -%}
           {%- when 'content' -%}
             <div class="article-content rte" >
-              {{ article.content }}
+              {%- comment -%} HOK 2026-12-19: photos inside posts load when reached, and at 1100 px instead of the full upload {%- endcomment -%}
+              {{ article.content | replace: '<img ', '<img loading="lazy" decoding="async" ' | replace: '.png?v=', '.png?width=1100&v=' | replace: '.jpg?v=', '.jpg?width=1100&v=' | replace: '.webp?v=', '.webp?width=1100&v=' }}
             </div>
           {%- when 'hr' -%}
             <hr>

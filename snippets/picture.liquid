@@ -51,7 +51,7 @@
     <source media="(max-width: 414px)" srcset="{{ image_mobile | image_url: width: 414 }}, {{ image_mobile | image_url: width: 828 }} 2x">
     <source media="(max-width: 767px)" srcset="{{ image_mobile | image_url: width: 767 }}, {{ image_mobile | image_url: width: 1534 }} 2x">
   {%- endif %}
-  {{ image_default | image_url: width: 2048 | image_tag: preload: preload, loading: loading, sizes: sizes, widths: '220, 352, 412, 480, 768, 1024, 1200, 1440, 1920, 2048', fetchpriority: fetchpriority }}
+  {{ image_default | image_url: width: 2048 | image_tag: preload: preload, loading: loading, sizes: sizes, widths: '220, 352, 412, 480, 640, 768, 828, 1024, 1200, 1440, 1920, 2048', fetchpriority: fetchpriority }}
 </picture>
 {% else %}
   <picture class="media media--empty {{ class }}">
