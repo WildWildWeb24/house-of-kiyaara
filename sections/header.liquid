@@ -185,7 +185,8 @@
 <header id="MainHeader" class="header container {% if section.settings.enable_full_width %} edge-to-edge{% else %}sm-down-edge-to-edge{% endif %} color-{{ section.settings.color_scheme }} {{ section.settings.header_layout }}{% if overlay_header %} overlay{% endif %} header-border--{{ section.settings.header_border_style }} {% if inverted_colors %}use-background{% else %}use-foreground{% endif %}" data-sticky-behavior="{{- section.settings.header_sticky_behavior -}}" style="--overlay-background-opacity: {{ overlay_object.settings.background_opacity | divided_by: 100.0 | default: 1 }}; --overlay-blur: {{ overlay_object.settings.background_blur |  default: 0 }}px">
 
   {%- for block in section.blocks -%}
-    {%- if block.type == 'tracker_strip' and settings.enable_free_scarf -%}
+    {%- comment -%} HOK 2026-12-19: no gift tracker on the About Farasha page, so the story fits the screen {%- endcomment -%}
+    {%- if block.type == 'tracker_strip' and settings.enable_free_scarf and template.suffix != 'about-the-farasha-collection' -%}
       {% render 'header-gift-tracker-strip', block: block, section_id: section.id %}
     {%- endif -%}
   {%- endfor -%}
