@@ -91,6 +91,7 @@
       assign ratio_style = 'aspect-ratio: ' | append: default_source.width | append: ' / ' | append: default_source.height
     endif
   -%}
+  <!-- dbg {% for s in video_default.sources %}[{{ s.format }} {{ s.width }}x{{ s.height }} {{ s.url | split: "/" | last }}]{% endfor %} -->
   <video
     class="{{ class }}"
     playsinline
