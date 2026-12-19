@@ -1,0 +1,25 @@
+{%- comment -%}
+  HOK 2026-12-19: the WhatsApp button (WA Chat Button app) and the Klaviyo sign-up pop-up show on the homepage only.
+  Rendered in layout/theme.liquid just before content_for_header, on every page except the homepage.
+  - Klaviyo: only the sign-up form files are skipped. klaviyo.js itself still loads, so Viewed Product, Added to Cart
+    and the flows keep working. Klaviyo forms embedded in a page would also be skipped (none exist today).
+  - WhatsApp: the app's floating button is never added to the page. Links to WhatsApp inside page content are untouched.
+  To undo: remove the render line for this snippet in layout/theme.liquid.
+{%- endcomment -%}
+<style>.whatsapp-floating-button,.whatsapp-agent-modal{display:none!important}</style>
+<script>
+(function () {
+  try {
+    var appendBefore = Node.prototype.appendChild;
+    var isHomeOnly = function (n) {
+      if (!n || n.nodeType !== 1) return false;
+      if (n.nodeName === 'SCRIPT') return /klaviyo\.com\/onsite\/js\/[^?]*signup_forms/.test(n.src || '');
+      return n.nodeName === 'DIV' && n.classList.contains('whatsapp-floating-button');
+    };
+    Node.prototype.appendChild = function (n) {
+      if (isHomeOnly(n)) return n;
+      return appendBefore.apply(this, arguments);
+    };
+  } catch (e) { /* never break the page */ }
+})();
+</script>

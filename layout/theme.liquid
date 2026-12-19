@@ -187,6 +187,7 @@
     <link rel="preconnect" href="https://sdk.gokwik.co">
     <link rel="preconnect" href="https://gkx.gokwik.co" crossorigin>
 
+    {%- if request.page_type != 'index' -%}{%- render 'home-only-widgets' -%}{%- endif -%}
     {{ content_for_header }}
 
     {%- comment -%} Everything else, e.g. SEO metas etc. below here {%- endcomment -%}
