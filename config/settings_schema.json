@@ -2717,26 +2717,5 @@
         "label": "Enable International Flow"
       }
     ]
-  },
-  {
-    "name": "Farasha splash",
-    "settings": [
-      {
-        "type": "paragraph",
-        "content": "Butterfly splash shown on the first page of a visit (about 2s, tap to skip). Add ?fl_debug=1 to any URL to keep it on screen for review."
-      },
-      {
-        "type": "checkbox",
-        "id": "farasha_loader_enable",
-        "label": "Show Farasha butterfly splash",
-        "default": true
-      },
-      {
-        "type": "color",
-        "id": "farasha_loader_bg",
-        "label": "Splash background",
-        "default": "#f6f2ec"
-      }
-    ]
   }
 ]
