@@ -13,7 +13,11 @@
     var appendBefore = Node.prototype.appendChild;
     var isHomeOnly = function (n) {
       if (!n || n.nodeType !== 1) return false;
-      if (n.nodeName === 'SCRIPT') return /klaviyo\.com\/onsite\/js\/[^?]*signup_forms/.test(n.src || '');
+      if (n.nodeName === 'SCRIPT') {
+        var file = ((n.src || '').match(/klaviyo\.com\/onsite\/js\/([^?]*)/) || [])[1] || '';
+        // Files shared with Klaviyo's tracking (client_identity, telemetry) must load, or Viewed Product etc. stop.
+        return file.indexOf('signup_forms') > -1 && !/client_identity|telemetry/.test(file);
+      }
       return n.nodeName === 'DIV' && n.classList.contains('whatsapp-floating-button');
     };
     Node.prototype.appendChild = function (n) {
