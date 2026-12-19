@@ -1,0 +1,78 @@
+{%- comment -%}
+  HOK 2026-12-19: file names of the 720p copy that Shopify makes of each uploaded video.
+  Shopify offers the theme only the largest copy, so the 720p names are listed here (from the Shopify Files records).
+  Input: hash (the video's id in its address). Output: the 720p file name, or nothing when the video is not listed or is
+  already 720p or smaller. A video that is not listed uses its normal (largest) copy, so a new upload never breaks.
+  To add a video: add a "when" line, or upload new videos at 720 px tall so no smaller copy is needed.
+{%- endcomment -%}
+{%- case hash -%}
+  {%- when '674b00b680c04ddab15318f8ef89eec0' -%}HD-720p-4.5Mbps-34441680.mp4
+  {%- when '4ee4e7b199944ec794fada6da096d2d8' -%}HD-720p-4.5Mbps-34441731.mp4
+  {%- when '5d90f269672f4a35b89792b3e9c6319f' -%}HD-720p-4.5Mbps-34442821.mp4
+  {%- when '3f9b04f3049a45a59c53617e04ff5102' -%}HD-720p-4.5Mbps-34443422.mp4
+  {%- when '2c42a9e638f946b7a4e85fe852673ac7' -%}HD-720p-4.5Mbps-34443798.mp4
+  {%- when '666bbe68fb85474fa935864e6d5e3345' -%}HD-720p-4.5Mbps-34444247.mp4
+  {%- when '95d9d80ece044f078d6ef5fd6038a5e5' -%}HD-720p-4.5Mbps-34444846.mp4
+  {%- when 'fff278c507fb4d48a8f891a839382ecb' -%}HD-720p-4.5Mbps-34446540.mp4
+  {%- when 'c89d58809a1d4524b54d58d1ae28afd0' -%}HD-720p-4.5Mbps-34451193.mp4
+  {%- when 'd341b7c277da4713b75ef15b44c2cbe6' -%}HD-720p-4.5Mbps-34451644.mp4
+  {%- when 'ca4f8aad271f409cb527dc54af742e25' -%}HD-720p-1.6Mbps-34589478.mp4
+  {%- when '803ef95f4e1e42c891ba456b872ea646' -%}HD-720p-4.5Mbps-36732185.mp4
+  {%- when '5313d91d63ca436aa5c3ceaeee9053f4' -%}HD-720p-1.6Mbps-36791469.mp4
+  {%- when '2dab68e18b8645f2ae34c71f4537eea3' -%}HD-720p-4.5Mbps-37220405.mp4
+  {%- when '8a4eafb420c246a8ae61d5eb4b2af639' -%}HD-720p-1.6Mbps-72305196.mp4
+  {%- when '4effe83b026b45db8f101743f70307be' -%}HD-720p-1.6Mbps-72305197.mp4
+  {%- when '3a50930e892c4c9aaa000cf6f83649a9' -%}HD-720p-2.1Mbps-92019803.mp4
+  {%- when '69eae65569314fe7bb55c2b96446a60a' -%}HD-720p-4.5Mbps-94017809.mp4
+  {%- when 'fe4ec96ffc914ac1a4eb8e3333c838f5' -%}HD-720p-1.6Mbps-94705792.mp4
+  {%- when 'd7e40962ec9f4bc89aa0e7a99d6ff6a9' -%}HD-720p-4.5Mbps-94705793.mp4
+  {%- when '3b2c9a0c3729499d9c227319f06d6e78' -%}HD-720p-2.1Mbps-97309582.mp4
+  {%- when '4fe578fc80144975bef94cd1e5608bb9' -%}HD-720p-2.1Mbps-97309589.mp4
+  {%- when 'caed673498ac4e9db907170b2c8fa68e' -%}HD-720p-3.0Mbps-97309581.mp4
+  {%- when '53f3674aef754900b04f6d07bc5daca1' -%}HD-720p-3.0Mbps-97309585.mp4
+  {%- when '81cc03d7b4ec4ab5a016a9d52aca5ea7' -%}HD-720p-3.0Mbps-97309591.mp4
+  {%- when '88d4d65520a247a7a71f4c24ab3d5ca2' -%}HD-720p-3.0Mbps-97309587.mp4
+  {%- when '2e9806092a2345e487bf527863190113' -%}HD-720p-3.0Mbps-97309592.mp4
+  {%- when '3de46f92a0be469ba31e49ea3674c8a2' -%}HD-720p-4.5Mbps-97309583.mp4
+  {%- when 'c6c2234354a3431f953f20c3d09274a9' -%}HD-720p-4.5Mbps-97309590.mp4
+  {%- when '90607c92a65b453993bfd874b70cd507' -%}HD-720p-4.5Mbps-97309584.mp4
+  {%- when '823f216b0174409583344cac4cea0cc1' -%}HD-720p-4.5Mbps-97309586.mp4
+  {%- when '6a859a175a8d4206b8b7c7d544090d66' -%}HD-720p-4.5Mbps-97309588.mp4
+  {%- when 'c971815de1954506953e02c9c2beedc4' -%}HD-720p-4.5Mbps-98645917.mp4
+  {%- when 'eb50ca2f7e61458bbc1c696bf1cf880e' -%}HD-720p-4.5Mbps-98645918.mp4
+  {%- when 'cfa6caa335af4fe681941fc933737b52' -%}HD-720p-4.5Mbps-98645919.mp4
+  {%- when '60bdac7768b24330a3fc63cbb0d2beb3' -%}HD-720p-4.5Mbps-98645920.mp4
+  {%- when '16ed5e6a61234056898107c482cbeb5b' -%}HD-720p-4.5Mbps-98645921.mp4
+  {%- when 'fc97176916314a44aaafe9316cae92bc' -%}HD-720p-4.5Mbps-101167704.mp4
+  {%- when 'd9e43a5c6e6344daaf6302d6041e8131' -%}HD-720p-4.5Mbps-101167703.mp4
+  {%- when '21085ca46f754af6b575669550fcf737' -%}HD-720p-4.5Mbps-101167702.mp4
+  {%- when '8a6c3b0b3fcc420480b0c24f2584a87e' -%}HD-720p-4.5Mbps-101167701.mp4
+  {%- when '80656e2315624bcea7342d022ba75fe3' -%}HD-720p-4.5Mbps-101167721.mp4
+  {%- when '5e4fb9f817a746cb926150a67c583754' -%}HD-720p-4.5Mbps-101167717.mp4
+  {%- when '9a4caa50d4ab4726bf5ded60aa4e43b5' -%}HD-720p-4.5Mbps-101167710.mp4
+  {%- when '4fc3ad8c5d4748ee81259347fd6f97f4' -%}HD-720p-4.5Mbps-101167714.mp4
+  {%- when '0f582ab038f0402f8759b09629877f28' -%}HD-720p-4.5Mbps-101167706.mp4
+  {%- when 'e45aa6f929d2458f9b4c0387635c2f90' -%}HD-720p-4.5Mbps-101167716.mp4
+  {%- when '61e458a7bcd44fbb803b009e5ca0ea00' -%}HD-720p-4.5Mbps-101167709.mp4
+  {%- when '3cfeabc6d0664bb7b4343b72055038e6' -%}HD-720p-4.5Mbps-101167697.mp4
+  {%- when '6f20d8c761ad4d26859297c7ec5ecefc' -%}HD-720p-4.5Mbps-101167705.mp4
+  {%- when '061242035388471798b85b1989afb0a9' -%}HD-720p-4.5Mbps-101167713.mp4
+  {%- when '95ff261fe8de4244988802218d9a7be6' -%}HD-720p-4.5Mbps-101167718.mp4
+  {%- when 'd87ab06bf12148c78d08ff9325d3e84d' -%}HD-720p-4.5Mbps-101167698.mp4
+  {%- when '833942cc525a484b92554d512c5c91fd' -%}HD-720p-4.5Mbps-101167715.mp4
+  {%- when 'd57bc45b32814cf48367dad99cff793a' -%}HD-720p-4.5Mbps-101167722.mp4
+  {%- when 'ae25b18e46264376954c3873fd368db7' -%}HD-720p-4.5Mbps-101167711.mp4
+  {%- when '3c96080797394fae8d3a68851af158b8' -%}HD-720p-4.5Mbps-101167712.mp4
+  {%- when '242c7fb9fe0843bcacb3c1e7f7fa4033' -%}HD-720p-4.5Mbps-101167708.mp4
+  {%- when 'c575560401f049cd8ba5e852d31bb72c' -%}HD-720p-4.5Mbps-101167695.mp4
+  {%- when 'a944a65eeba44021a2a0206f187f25d4' -%}HD-720p-4.5Mbps-101167694.mp4
+  {%- when '5dcb205e47bb415795994286d79ce446' -%}HD-720p-4.5Mbps-101167720.mp4
+  {%- when '6a253fba32754c17bfc53d0a5ad0d1b9' -%}HD-720p-4.5Mbps-101167696.mp4
+  {%- when '26f466cf20484259906c34fa6df2bb65' -%}HD-720p-4.5Mbps-101167700.mp4
+  {%- when 'd53af69c98c944689e8666e70a333277' -%}HD-720p-1.6Mbps-103716229.mp4
+  {%- when '44f8943a900d4f1fa99f1d3e19b4a44d' -%}HD-720p-2.1Mbps-103716227.mp4
+  {%- when 'eb560ed618734f1db7768ad7567526b7' -%}HD-720p-2.1Mbps-103716230.mp4
+  {%- when '0b4ddb96019347febdee53d73be3222a' -%}HD-720p-3.0Mbps-103716232.mp4
+  {%- when 'f8c9d5bec21644749e13e9fa403337d0' -%}HD-720p-3.0Mbps-103716224.mp4
+  {%- when 'f59c6c22f79d43668b4d2e5c70ba0f4c' -%}HD-720p-3.0Mbps-105401804.mp4
+{%- endcase -%}

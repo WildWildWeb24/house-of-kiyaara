@@ -63,26 +63,23 @@
 
 {%- if video_default != blank -%}
   {%- liquid
-    # Pick the mp4 copies: "small" = the smallest one that is at least 720 high (else the largest), "large" = the largest
-    assign phone_video = video_mobile | default: video_default
-    assign phone_mp4 = phone_video.sources | where: 'format', 'mp4' | sort: 'height'
-    assign phone_source = phone_mp4 | last
-    for source in phone_mp4
-      if source.height >= 720
-        assign phone_source = source
-        break
-      endif
-    endfor
+    # "large" = the copy Shopify offers the theme, "small" = its 720p copy (snippets/video-small-copy.liquid)
+    assign default_source = video_default.sources | where: 'format', 'mp4' | sort: 'height' | last
+    assign default_url = default_source.url
 
-    assign default_mp4 = video_default.sources | where: 'format', 'mp4' | sort: 'height'
-    assign default_source = default_mp4 | last
-    if small_tile
-      for source in default_mp4
-        if source.height >= 720
-          assign default_source = source
-          break
-        endif
-      endfor
+    assign phone_video = video_mobile | default: video_default
+    assign phone_source = phone_video.sources | where: 'format', 'mp4' | sort: 'height' | last
+    assign phone_url = phone_source.url
+    assign phone_hash = phone_url | split: '/' | last | split: '.' | first
+    capture small_name
+      render 'video-small-copy', hash: phone_hash
+    endcapture
+    assign small_name = small_name | strip
+    if small_name != blank
+      assign phone_url = phone_url | split: phone_hash | first | append: phone_hash | append: '/' | append: phone_hash | append: '.' | append: small_name
+    endif
+    if small_tile and video_mobile == blank
+      assign default_url = phone_url
     endif
 
     assign poster_url = video_default.preview_image | image_url: height: 720
@@ -91,7 +88,6 @@
       assign ratio_style = 'aspect-ratio: ' | append: default_source.width | append: ' / ' | append: default_source.height
     endif
   -%}
-  <!-- dbg {% for s in video_default.sources %}[{{ s.format }} {{ s.width }}x{{ s.height }} {{ s.url | split: "/" | last }}]{% endfor %} -->
   <video
     class="{{ class }}"
     playsinline
@@ -107,10 +103,10 @@
     {% if ratio_style != blank %}style="{{ ratio_style }}"{% endif %}
     {% if video_default.alt != blank %}aria-label="{{ video_default.alt | escape }}"{% endif %}
   >
-    {% if phone_source.url != default_source.url %}
-      <source src="{{ phone_source.url }}" type="video/mp4" media="(max-width: 767px)">
+    {% if phone_url != default_url %}
+      <source src="{{ phone_url }}" type="video/mp4" media="(max-width: 767px)">
     {% endif %}
-    <source src="{{ default_source.url }}" type="video/mp4">
+    <source src="{{ default_url }}" type="video/mp4">
   </video>
 {%- else -%}
   <video class="{{ class }} media--empty" playsinline="playsinline" loop="loop" muted="muted"{% if autoplay %} autoplay{% endif %}{% if controls %} controls controlslist="nodownload noremoteplayback"{% endif %} preload="metadata" poster="{{ 'placeholder_video.png' | asset_img_url: 'x720' }}">
