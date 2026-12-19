@@ -370,3 +370,47 @@
   margin-top: auto;
 }
 
+
+/* HOK 2026-12-19: the whole product card opens the product (photo, title, price and the space around them).
+   The title link is stretched over the card; buttons and swatches stay on top of it. */
+.card--product:not(upsell-card) > .card-body h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.card--product .quick-view-or-add,
+.card--product .swatches,
+.card--product .hotspot,
+.card--product .card-custom-fields a {
+  z-index: 2;
+}
+.card--product > .quick-view-or-add,
+.card--product .swatches {
+  position: relative;
+}
+
+/* HOK 2026-12-19: show at once that a tap on a product worked (class added in global.js) */
+.card--product .card-media {
+  transition: opacity 0.1s linear;
+}
+.card--product.is-opening .card-media {
+  opacity: 0.55;
+}
+html.hok-page-opening::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 100;
+  background: #000;
+  transform-origin: left;
+  pointer-events: none;
+  animation: hok-page-opening 4s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+@keyframes hok-page-opening {
+  from { transform: scaleX(0.08); }
+  to { transform: scaleX(0.92); }
+}

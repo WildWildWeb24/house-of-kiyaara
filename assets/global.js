@@ -2290,3 +2290,32 @@ if (!customElements.get('upsell-card')) {
   }
   customElements.define('upsell-card', UpsellCard);
 }
+/* HOK 2026-12-19: product card taps. Shows straight away that the tap worked, and ignores repeat taps on the same
+   product while its page is opening (each repeat tap would restart the loading). Styles: component-card.css */
+(function () {
+  let openingUrl = null;
+  let timer = null;
+  const reset = () => {
+    openingUrl = null;
+    clearTimeout(timer);
+    document.documentElement.classList.remove('hok-page-opening');
+    document.querySelectorAll('.card--product.is-opening').forEach((card) => card.classList.remove('is-opening'));
+  };
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest && event.target.closest('.card--product a[href*="/products/"]');
+    if (!link || (link.target && link.target !== '_self')) return;
+    if (openingUrl === link.href) {
+      event.preventDefault();
+      return;
+    }
+    reset();
+    openingUrl = link.href;
+    link.closest('.card--product').classList.add('is-opening');
+    document.documentElement.classList.add('hok-page-opening');
+    // If the page has not opened after 4 s, let the shopper tap again.
+    timer = setTimeout(reset, 4000);
+  });
+  // Coming back with the back button: clear the "opening" look.
+  window.addEventListener('pageshow', reset);
+})();
