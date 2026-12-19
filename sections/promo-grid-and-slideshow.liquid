@@ -85,7 +85,7 @@
                 sizes: sizes
               %}
             {%- elsif block.type == 'video' -%}
-              {%- render 'video_new', video_default: block.settings.video, video_mobile: block.settings.video_mobile -%}
+              {%- render 'video_new', video_default: block.settings.video, video_mobile: block.settings.video_mobile, small_tile: true -%}
             {%- endif -%}
 
             {%- if block.settings.title != blank or block.settings.button_label != blank and block.settings.media_link != blank -%}

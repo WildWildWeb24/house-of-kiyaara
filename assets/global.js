@@ -786,6 +786,22 @@ class AutoplayVideosObserver {
 }
 
 // -------
+// Common: Video cover images (HOK 2026-12-19): the cover is fetched only when its video is close to the screen
+class LazyVideoPosters {
+  constructor() {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.poster = entry.target.dataset.poster;
+        entry.target.removeAttribute('data-poster');
+        observer.unobserve(entry.target);
+      });
+    }, { rootMargin: '400px' });
+    document.querySelectorAll('video[data-poster]').forEach((video) => observer.observe(video));
+  }
+}
+
+// -------
 // Common: Accordion (animations)
 class Accordion {
   constructor(detailsElement) {
@@ -892,6 +908,8 @@ Woolman.CustomClassInstanses = {
     document.querySelectorAll('video[data-responsive-video]').forEach((videoElement) => {
       new ResponsiveVideo(videoElement);
     });
+    // Video cover images
+    new LazyVideoPosters();
     // Autoplay videos play/pause observer
     new AutoplayVideosObserver();
   }
@@ -1458,7 +1476,10 @@ class GridySlider extends HTMLElement {
       videoElements.forEach(video => {
         if (index >= startIndex && index <= endIndex) {
           // Active slide: if video should autoplay, then play.
-          if ((video.hasAttribute('autoplay') || video.hasAttribute('data-autoplay')) && video.paused) {
+          // data-lazy-autoplay videos may only start (and download) when they are on screen.
+          const bounds = video.getBoundingClientRect();
+          const lazyOnScreen = video.hasAttribute('data-lazy-autoplay') && bounds.bottom > 0 && bounds.top < window.innerHeight;
+          if ((video.hasAttribute('autoplay') || video.hasAttribute('data-autoplay') || lazyOnScreen) && video.paused) {
             // Cancel any pending play promise before starting a new one
             const pendingPromise = this.pendingPlayPromises.get(video);
             if (pendingPromise) {

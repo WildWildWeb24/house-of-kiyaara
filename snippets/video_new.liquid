@@ -13,9 +13,13 @@
   - controls: {Boolean} Show controls (optional)
   - autoplay: {Boolean} Autoplay video (optional)
   - in_modal: {Boolean} Whether the video is in a modal (optional)
-  - product: {ProductDrop} The product the video belongs to (optional). Videos that come from the product's
-    custom.about_02 or custom.product_video metafield are lazy-loaded automatically (see below).
-  - lazy_autoplay: {Boolean} Force lazy loading: nothing downloads until the video scrolls into view (optional)
+  - lazy_autoplay: {Boolean} Force lazy loading, also for a video at the top of the page (optional)
+  - small_tile: {Boolean} The video is shown small on computers too, so the 720p copy is enough everywhere (optional)
+
+  HOK 2026-12-19:
+  - Nothing (video or cover image) downloads until the video is near or on screen: preload="none", data-lazy-autoplay
+    and data-poster are handled by AutoplayVideosObserver / LazyVideoPosters in assets/global.js.
+  - Phones get the 720p copy that Shopify makes of every upload. Computers get the largest copy, unless small_tile.
 
   Notes:
   - Controls not supported if video_mobile is provided. -> controls: false
@@ -35,17 +39,15 @@
   assign aspect_ratio = aspect_ratio | default: 'natural'
   assign class = class | append: ' media media--video autoplay-video' | append: ' ' | append: sizing_rule | append: ' ' | append: aspect_ratio | strip
 
-  # Lazy loading is decided by the METAFIELD the video comes from: any video stored in one of these product
-  # metafields (custom.about_02 = "about" video, custom.product_video = "product description" video) gets
-  # preload none and starts only when it scrolls into view. To lazy-load another video metafield, add its key.
-  assign lazy_video_metafields = 'about_02,product_video' | split: ','
-  if lazy_autoplay != true and product != blank and video_default != blank
-    for lazy_key in lazy_video_metafields
-      assign lazy_mf = product.metafields.custom[lazy_key].value
-      if lazy_mf != blank and lazy_mf.id == video_default.id
-        assign lazy_autoplay = true
-      endif
-    endfor
+  # Every video loads only when the shopper reaches it. The one exception is a banner video at the very top of a page (not product photos).
+  assign load_now = false
+  if in_modal != true and autoplay and lazy_autoplay != true and section.index == 1 and section.location == 'template' and template.name != 'product'
+    assign load_now = true
+  endif
+
+  # The same video picked for phone and computer counts as one video
+  if video_mobile != blank and video_mobile.id == video_default.id
+    assign video_mobile = nil
   endif
 
   # Force controls if autoplay is disabled
@@ -59,45 +61,58 @@
   endif
 %}
 
-{% capture html_video_tag %}
-{%- if video_default != blank and video_mobile != blank -%}
-  {% assign video_default_tag = video_default | video_tag: image_size: image_size, controls: false, autoplay: true, loop: true, muted: true, class: class, data-responsive-video: '' %}
-  {% assign mobile_video_tag_source = video_mobile | video_tag: controls: false, autoplay: true, loop: true, muted: true | split: '<source ' | last | split: '>' | first | prepend: '<source data-mobile-video ' | append: ' media="(max-width: 767px)"><source data-default-video ' %}
+{%- if video_default != blank -%}
+  {%- liquid
+    # Pick the mp4 copies: "small" = the smallest one that is at least 720 high (else the largest), "large" = the largest
+    assign phone_video = video_mobile | default: video_default
+    assign phone_mp4 = phone_video.sources | where: 'format', 'mp4' | sort: 'height'
+    assign phone_source = phone_mp4 | last
+    for source in phone_mp4
+      if source.height >= 720
+        assign phone_source = source
+        break
+      endif
+    endfor
 
-  {{ video_default_tag |  replace: '<source ', mobile_video_tag_source | replace: '<img ', '<img loading="lazy" ' }}
-{%- elsif video_default != blank and lazy_autoplay -%}
-  {%- comment -%}
-    Lazy video: preload="none" and no autoplay attribute, so nothing downloads on page load (the autoplay
-    attribute would make the browser fetch the file straight away). When autoplay was requested, the
-    data-lazy-autoplay attribute lets AutoplayVideosObserver (assets/global.js) start the video only once it
-    scrolls into view. The poster image shows until then.
-  {%- endcomment -%}
-  {%- assign lazy_video_tag = video_default | video_tag: image_size: image_size, controls: controls, autoplay: false, loop: true, muted: true, preload: 'none', class: class, controlslist: 'nodownload noremoteplayback' -%}
-  {%- if autoplay -%}
-    {%- assign lazy_video_tag = lazy_video_tag | replace: '<video ', '<video data-lazy-autoplay ' -%}
-  {%- endif -%}
-  {{ lazy_video_tag | replace: '<img ', '<img loading="lazy" ' }}
-{%- elsif video_default != blank -%}
-  {{ video_default | video_tag: image_size: image_size, controls: controls, autoplay: autoplay, loop: true, muted: true, class: class, controlslist: 'nodownload noremoteplayback' | replace: '<img ', '<img loading="lazy" ' }}
+    assign default_mp4 = video_default.sources | where: 'format', 'mp4' | sort: 'height'
+    assign default_source = default_mp4 | last
+    if small_tile
+      for source in default_mp4
+        if source.height >= 720
+          assign default_source = source
+          break
+        endif
+      endfor
+    endif
+
+    assign poster_url = video_default.preview_image | image_url: height: 720
+    assign ratio_style = ''
+    if aspect_ratio == 'natural' and video_mobile == blank and default_source.height > 0
+      assign ratio_style = 'aspect-ratio: ' | append: default_source.width | append: ' / ' | append: default_source.height
+    endif
+  -%}
+  <video
+    class="{{ class }}"
+    playsinline
+    loop
+    muted
+    {% if controls %}controls controlslist="nodownload noremoteplayback"{% endif %}
+    {% if load_now %}
+      autoplay poster="{{ poster_url }}"
+    {% else %}
+      preload="none" data-poster="{{ poster_url }}"
+      {% if in_modal and autoplay %}data-autoplay{% elsif autoplay %}data-lazy-autoplay{% endif %}
+    {% endif %}
+    {% if ratio_style != blank %}style="{{ ratio_style }}"{% endif %}
+    {% if video_default.alt != blank %}aria-label="{{ video_default.alt | escape }}"{% endif %}
+  >
+    {% if phone_source.url != default_source.url %}
+      <source src="{{ phone_source.url }}" type="video/mp4" media="(max-width: 767px)">
+    {% endif %}
+    <source src="{{ default_source.url }}" type="video/mp4">
+  </video>
 {%- else -%}
   <video class="{{ class }} media--empty" playsinline="playsinline" loop="loop" muted="muted"{% if autoplay %} autoplay{% endif %}{% if controls %} controls controlslist="nodownload noremoteplayback"{% endif %} preload="metadata" poster="{{ 'placeholder_video.png' | asset_img_url: 'x720' }}">
     <source src="{{ 'placeholder_video.mp4' | asset_url }}" type="video/mp4">
   </video>
 {%- endif -%}
-{% endcapture %}
-
-{% if in_modal and autoplay %}
-  {% assign html_video_tag = html_video_tag | replace: 'autoplay="autoplay"', 'data-autoplay' %}
-{% endif %}
-
-{%- comment -%}
-  Shopify's video_tag renders its poster <img> without an alt attribute.
-  Use the video file's alt text (set in Content > Files) when none is present.
-{%- endcomment -%}
-{%- unless html_video_tag contains ' alt=' -%}
-  {%- assign video_alt_text = video_default.alt | escape -%}
-  {%- assign img_with_alt = '<img alt="' | append: video_alt_text | append: '" ' -%}
-  {%- assign html_video_tag = html_video_tag | replace: '<img ', img_with_alt -%}
-{%- endunless -%}
-
-{{ html_video_tag }}

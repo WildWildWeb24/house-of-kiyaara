@@ -61,7 +61,7 @@
         preload: preload,
         sizes: sizes %}
     {%- else -%}
-      {%- render 'video_new', video_default: current_block.video -%}
+      {%- render 'video_new', video_default: current_block.video, small_tile: true -%}
     {%- endif -%}
 
     <div
