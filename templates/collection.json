@@ -37,54 +37,11 @@
         "content_width": "narrow"
       }
     },
-    "custom_liquid_ttjAYd": {
-      "type": "custom-liquid",
-      "blocks": {
-        "custom_spacing_4H4Vew": {
-          "type": "custom_spacing",
-          "settings": {
-            "sm_margin_top": 0,
-            "sm_padding_top": 0,
-            "sm_padding_bottom": 0,
-            "margin_top": 0,
-            "padding_top": 0,
-            "padding_bottom": 0
-          }
-        }
-      },
-      "block_order": [
-        "custom_spacing_4H4Vew"
-      ],
-      "name": "Collection Banner Desktop",
+    "collection_banner": {
+      "type": "collection-banner",
       "settings": {
-        "color_scheme": "",
-        "custom_liquid": "<div class=\"custom-image-banner-desktop\">\n  <img   src=\"https://cdn.shopify.com/s/files/1/0567/8661/6449/files/FOJ-collection-dec-web-banner.webp?v=1796102485\"\n    alt=\"House of Kiyaara\"\n    loading=\"lazy\"\n    width=\"1600\"\n    height=\"900\"\n  >\n</div>\n\n<style>\n  .custom-image-banner-desktop {\n    width: 100%;\n    text-align: center;\n    overflow: hidden;\n  }\n\n  .custom-image-banner-desktop img {\n    display: block;\n    width: 100%;\n    height: auto;\n    margin: 0 auto;\n  }\n\n  @media screen and (max-width: 749px) {\n    .custom-image-banner-desktop {\n      display: none;\n    }\n  }\n</style>",
-        "enable_full_width": true
-      }
-    },
-    "custom_liquid_CgqNyE": {
-      "type": "custom-liquid",
-      "blocks": {
-        "custom_spacing_ncwxWK": {
-          "type": "custom_spacing",
-          "settings": {
-            "sm_margin_top": 0,
-            "sm_padding_top": 0,
-            "sm_padding_bottom": 0,
-            "margin_top": 0,
-            "padding_top": 0,
-            "padding_bottom": 0
-          }
-        }
-      },
-      "block_order": [
-        "custom_spacing_ncwxWK"
-      ],
-      "name": "Collection Banner Mobile",
-      "settings": {
-        "color_scheme": "",
-        "custom_liquid": "<div class=\"custom-image-banner-mobile\">\n  <img\n    src=\"https://cdn.shopify.com/s/files/1/0567/8661/6449/files/FOJ-collection-dec-mob-banner.webp?v=1796102485\"\n    alt=\"House of Kiyaara\"\n    loading=\"lazy\"\n    width=\"1600\"\n    height=\"900\"\n  >\n</div>\n\n<style>\n  .custom-image-banner-mobile {\n    width: 100%;\n    text-align: center;\n    overflow: hidden;\n  }\n\n  .custom-image-banner-mobile img {\n    display: block;\n    width: 100%;\n    height: auto;\n    margin: 0 auto;\n  }\n\n  @media screen and (min-width: 750px) {\n    .custom-image-banner-mobile {\n      display: none;\n    }\n  }\n</style>",
-        "enable_full_width": true
+        "image": "shopify://shop_images/FOJ-collection-dec-web-banner.webp",
+        "image_mobile": "shopify://shop_images/FOJ-collection-dec-mob-banner.webp"
       }
     },
     "products": {
@@ -244,8 +201,7 @@
   },
   "order": [
     "banner",
-    "custom_liquid_ttjAYd",
-    "custom_liquid_CgqNyE",
+    "collection_banner",
     "products",
     "faq_dEbKnx",
     "sliding_text_rR9Pmi"

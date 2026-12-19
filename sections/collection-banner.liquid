@@ -1,0 +1,71 @@
+{%- comment -%}
+  HOK 2026-12-19: collection page banner that loads first.
+  - One <picture>: the browser downloads only the phone or the computer image, never both.
+  - Not lazy, high priority, so it is requested ahead of the product photos and apps.
+  - Phone image is served phone-sized (up to 1080 px wide) from the same uploaded file. No separate small upload needed.
+  Replaces the two Custom Liquid banners (desktop + mobile) in templates/collection.json.
+  To change the banner: theme editor > Collection page > Collection banner.
+{%- endcomment -%}
+{%- liquid
+  assign desktop = section.settings.image
+  assign mobile = section.settings.image_mobile | default: desktop
+  assign desktop = desktop | default: mobile
+  assign alt = desktop.alt | default: mobile.alt | default: shop.name
+-%}
+
+{%- if desktop != blank -%}
+  <div id="{{ section.id }}" class="container edge-to-edge collection-banner">
+    <picture>
+      <source
+        media="(max-width: 749px)"
+        srcset="{{ mobile | image_url: width: 480 }} 480w, {{ mobile | image_url: width: 750 }} 750w, {{ mobile | image_url: width: 900 }} 900w, {{ mobile | image_url: width: 1080 }} 1080w"
+        sizes="100vw"
+        width="{{ mobile.width }}"
+        height="{{ mobile.height }}"
+      >
+      {{
+        desktop
+        | image_url: width: 2048
+        | image_tag: alt: alt, loading: 'eager', fetchpriority: 'high', decoding: 'async', widths: '1000, 1400, 1700, 2048', sizes: '100vw'
+      }}
+    </picture>
+  </div>
+  <style>
+    .collection-banner picture,.collection-banner img{display:block;width:100%;height:auto;margin:0 auto}
+  </style>
+{%- elsif request.design_mode -%}
+  <div class="container section-spacing"><p>Choose a banner image for this section.</p></div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Collection banner",
+  "tag": "section",
+  "class": "section--collection-banner",
+  "enabled_on": {
+    "templates": ["collection"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Shown on every collection page. The phone image is resized automatically, so upload one good-quality file."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Computer image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Phone image",
+      "info": "If empty, the computer image is used."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection banner"
+    }
+  ]
+}
+{% endschema %}
