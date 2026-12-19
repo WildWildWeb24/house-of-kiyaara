@@ -39,6 +39,7 @@
     },
     "collection_banner": {
       "type": "collection-banner",
+      "disabled": true,
       "settings": {
         "image": "shopify://shop_images/FOJ-collection-dec-web-banner.webp",
         "image_mobile": "shopify://shop_images/FOJ-collection-dec-mob-banner.webp"
