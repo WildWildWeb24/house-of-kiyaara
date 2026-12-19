@@ -31,9 +31,9 @@
 
     {%- comment -%} HOK 2026-12-19: ask for the collection banner first (markup comes from sections/collection-banner.liquid) {%- endcomment -%}
     {%- if template.name == 'collection' -%}
-      {%- assign hok_banner = content_for_layout | split: 'hok-banner-preload--' -%}
+      {%- assign hok_banner = content_for_layout | split: '[hok-banner-start]' -%}
       {%- if hok_banner.size > 1 %}
-    {{ hok_banner[1] | split: '--hok-banner-preload' | first }}
+    {{ hok_banner[1] | split: '[hok-banner-end]' | first }}
       {% endif -%}
     {%- endif %}
 
