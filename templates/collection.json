@@ -55,6 +55,7 @@
       "block_order": [
         "custom_spacing_4H4Vew"
       ],
+      "disabled": true,
       "name": "Collection Banner Desktop",
       "settings": {
         "color_scheme": "",
@@ -80,6 +81,7 @@
       "block_order": [
         "custom_spacing_ncwxWK"
       ],
+      "disabled": true,
       "name": "Collection Banner Mobile",
       "settings": {
         "color_scheme": "",
