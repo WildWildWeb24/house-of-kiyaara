@@ -5,7 +5,7 @@
 .drawer {
   --drawer-size: min(100vw, 432px);
   --drawer-content-padding: var(--container-margin);
-  --drawer-animation: all 0.3s ease-in-out;
+  --drawer-animation: transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.12s linear, visibility 0.2s; /* HOK 2026-12-19: was all 0.3s ease-in-out; starts moving at once on tap */
   --drawer-padding: 24px;
 
   position: fixed;
@@ -86,7 +86,7 @@ html.no-js .drawer-panel {
   --drawer-animation: transform 0.3s ease-in-out; /* for non-JS users only animate transform to avoid flash of opacity on page load */
 }
 html.js .drawer-submenu__panel {
-  --drawer-animation: all 0.3s ease-in-out; /* Default (mobile) animation properties */
+  --drawer-animation: transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.12s linear, visibility 0.2s; /* Default (mobile) animation properties */
   background-color: var(--color-background);
 }
 
@@ -477,4 +477,16 @@ drawer-menu .drawer-submenu__panel {
 }
 .drawer--quick-buy .shopify-model-viewer-ui__controls-area {
   display: none !important;
+}
+
+/* HOK 2026-12-19: faster sidebars (filter, menu, cart, search).
+   The background fades with the sidebar, and phones skip the full-page blur because it is heavy to draw. */
+html .drawer .page-overlay {
+  transition: opacity 0.2s linear, visibility 0.2s;
+}
+@media only screen and (max-width: 767px) {
+  html .drawer .page-overlay {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
