@@ -3,6 +3,8 @@
   - One <picture>: the browser downloads only the phone or the computer image, never both.
   - Not lazy, high priority, so it is requested ahead of the product photos and apps.
   - Phone image is served phone-sized (up to 1080 px wide) from the same uploaded file. No separate small upload needed.
+  - The "hok-banner-preload" comment below is picked up by layout/theme.liquid and printed at the top of <head>, because
+    the banner itself sits after ~300 KB of menu and app code. Keep the marker text the same in both files.
   Replaces the two Custom Liquid banners (desktop + mobile) in templates/collection.json.
   To change the banner: theme editor > Collection page > Collection banner.
 {%- endcomment -%}
@@ -14,20 +16,32 @@
 -%}
 
 {%- if desktop != blank -%}
+  {%- capture mobile_srcset -%}
+    {{ mobile | image_url: width: 480 }} 480w, {{ mobile | image_url: width: 750 }} 750w, {{ mobile | image_url: width: 900 }} 900w, {{ mobile | image_url: width: 1080 }} 1080w
+  {%- endcapture -%}
+  {%- capture desktop_srcset -%}
+    {{ desktop | image_url: width: 1000 }} 1000w, {{ desktop | image_url: width: 1400 }} 1400w, {{ desktop | image_url: width: 1700 }} 1700w, {{ desktop | image_url: width: 2048 }} 2048w
+  {%- endcapture -%}
+  <!--hok-banner-preload--<link rel="preload" as="image" fetchpriority="high" media="(max-width: 749px)" imagesrcset="{{ mobile_srcset }}" imagesizes="100vw"><link rel="preload" as="image" fetchpriority="high" media="(min-width: 750px)" imagesrcset="{{ desktop_srcset }}" imagesizes="100vw">--hok-banner-preload-->
   <div id="{{ section.id }}" class="container edge-to-edge collection-banner">
     <picture>
       <source
         media="(max-width: 749px)"
-        srcset="{{ mobile | image_url: width: 480 }} 480w, {{ mobile | image_url: width: 750 }} 750w, {{ mobile | image_url: width: 900 }} 900w, {{ mobile | image_url: width: 1080 }} 1080w"
+        srcset="{{ mobile_srcset }}"
         sizes="100vw"
         width="{{ mobile.width }}"
         height="{{ mobile.height }}"
       >
-      {{
-        desktop
-        | image_url: width: 2048
-        | image_tag: alt: alt, loading: 'eager', fetchpriority: 'high', decoding: 'async', widths: '1000, 1400, 1700, 2048', sizes: '100vw'
-      }}
+      <img
+        src="{{ desktop | image_url: width: 2048 }}"
+        srcset="{{ desktop_srcset }}"
+        sizes="100vw"
+        width="{{ desktop.width }}"
+        height="{{ desktop.height }}"
+        alt="{{ alt | escape }}"
+        loading="eager"
+        fetchpriority="high"
+      >
     </picture>
   </div>
   <style>

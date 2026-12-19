@@ -29,6 +29,14 @@
       {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
     </title>
 
+    {%- comment -%} HOK 2026-12-19: ask for the collection banner first (markup comes from sections/collection-banner.liquid) {%- endcomment -%}
+    {%- if template.name == 'collection' -%}
+      {%- assign hok_banner = content_for_layout | split: 'hok-banner-preload--' -%}
+      {%- if hok_banner.size > 1 %}
+    {{ hok_banner[1] | split: '--hok-banner-preload' | first }}
+      {% endif -%}
+    {%- endif %}
+
     {%- comment -%} Preconnect links below here {%- endcomment -%}
     {% unless settings.type_header_font.system? and settings.base_font.system? -%}
       <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
