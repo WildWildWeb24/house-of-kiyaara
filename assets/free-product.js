@@ -802,6 +802,7 @@
     if (isCartWrite(url) && !isOwn) {
       pendingWrites++;
       cartDirty = true;
+      if (!busy) dropSafetyCopy(); // the shopper changed the cart: an old copy no longer applies
       var isAdd = /\/cart\/add/.test(url);
       var settle = function () { pendingWrites = Math.max(0, pendingWrites - 1); };
       return promise.then(function (res) {
@@ -947,18 +948,85 @@
     }, Promise.resolve());
   }
 
+  // --- Cart safety copy (HOK 2026-12-20) ---
+  // Sorting empties the cart and adds everything back (about 1 s, longer on slow data). If the shopper opened another
+  // page in that moment, the add was never sent and the bag was lost. The paid lines are now noted in this tab before
+  // emptying, removed once the cart is confirmed full again, and put back by restoreAfterInterrupt() on the next page.
+  var SAFETY_KEY = 'hokCartRebuild';
+  var SAFETY_MS = 60000;
+  function saveSafetyCopy(cart) {
+    var paid = cart.items.filter(function (i) { return !isGiftItem(i); }).map(lineToItem);
+    if (!paid.length) return;
+    try {
+      sessionStorage.setItem(SAFETY_KEY, JSON.stringify({
+        t: Date.now(),
+        items: paid,
+        note: cart.note || '',
+        attributes: cart.attributes || {},
+        codes: (cart.discount_codes || []).map(function (c) { return c.code; }).filter(Boolean)
+      }));
+    } catch (e) {}
+  }
+  function dropSafetyCopy() {
+    try { sessionStorage.removeItem(SAFETY_KEY); } catch (e) {}
+  }
+  function readSafetyCopy() {
+    var copy = null;
+    try { copy = JSON.parse(sessionStorage.getItem(SAFETY_KEY) || 'null'); } catch (e) {}
+    if (!copy || !copy.items || !copy.items.length) return null;
+    if (Date.now() - copy.t > SAFETY_MS) { dropSafetyCopy(); return null; }
+    return copy;
+  }
+  // Runs on page load. Resolves when the cart is whole again; does nothing when there is no copy.
+  function restoreAfterInterrupt() {
+    var copy = readSafetyCopy();
+    if (!copy || busy) return Promise.resolve();
+    busy = true; // checkout and the gift rules wait for this
+    var missingFrom = function (cart) {
+      return copy.items.filter(function (want) {
+        return !cart.items.some(function (l) {
+          return l.variant_id === want.id && JSON.stringify(l.properties || {}) === JSON.stringify(want.properties || {});
+        });
+      });
+    };
+    var pause = function () { return new Promise(function (r) { setTimeout(r, 700); }); };
+    // Two reads: a request sent by the previous page may still be finishing.
+    return getCart()
+      .then(function (c) { return missingFrom(c).length ? pause().then(getCart) : c; })
+      .then(function (c) {
+        if (!readSafetyCopy()) return false; // the shopper changed the cart meanwhile
+        var missing = missingFrom(c);
+        if (!missing.length) { dropSafetyCopy(); return false; }
+        dbg('putting back ' + missing.length + ' line(s) after an interrupted sort');
+        return addOneByOne(missing.slice().reverse()).then(getCart).then(function (now) {
+          if (missingFrom(now).length === copy.items.length) return false; // nothing could be added: keep the copy
+          dropSafetyCopy();
+          var restore = {};
+          if (copy.note && !now.note) restore.note = copy.note;
+          if (Object.keys(copy.attributes).length && !Object.keys(now.attributes || {}).length) restore.attributes = copy.attributes;
+          if (copy.codes.length && !(now.discount_codes || []).length) restore.discount = copy.codes.join(',');
+          return Object.keys(restore).length ? postJSON('/cart/update.js', restore).then(function () { return true; }) : true;
+        });
+      })
+      .catch(function (err) { console.warn('[free-product] restore failed', err); return false; })
+      .then(function (changed) {
+        busy = false;
+        cartDirty = true;
+        if (changed) refreshCartUI();
+      });
+  }
+
   function rebuildCart(cart, wanted) {
+    saveSafetyCopy({ items: wanted, note: cart.note, attributes: cart.attributes, discount_codes: cart.discount_codes });
     var addList = wanted.slice().reverse().map(lineToItem);
     var keep = {
       note: cart.note || '',
       attributes: cart.attributes || {},
       codes: (cart.discount_codes || []).map(function (c) { return c.code; }).filter(Boolean)
     };
-    var cleared = false;
     return postJSON('/cart/clear.js', {})
       .then(function (r) {
         if (!r.ok) throw new Error('clear failed ' + r.status);
-        cleared = true;
         return postJSON('/cart/add.js', { items: addList });
       })
       .then(function (r) {
@@ -985,15 +1053,19 @@
           if (!isGiftItem(it)) { seq[it.key] = seq.__next; seq.__next++; }
         });
         writeSeq(seq);
+        if (c.items.length) dropSafetyCopy();
         return c;
       })
       .catch(function (err) {
         console.warn('[free-product] cart re-order failed', err);
-        if (!cleared) return null;
-        // The cart was cleared: make sure nothing is lost before checkout opens.
+        // The cart may have been cleared: make sure nothing is lost before checkout opens.
+        // If these requests fail too (page closing, no connection), the safety copy stays for the next page.
         return getCart().then(function (c) {
-          if (c && c.items && c.items.length) return c;
-          return addOneByOne(addList).then(getCart);
+          if (c && c.items && c.items.length) { dropSafetyCopy(); return c; }
+          return addOneByOne(addList).then(getCart).then(function (now) {
+            if (now && now.items && now.items.length) dropSafetyCopy();
+            return now;
+          });
         });
       });
   }
@@ -1208,6 +1280,7 @@
           gifts.push(itemFor(chosenVariant(g, lines)));
         });
         var addList = paid.concat(gifts).reverse(); // each add goes on top
+        if (cart.items.length) saveSafetyCopy(cart);
         var first = cart.items.length ? postJSON('/cart/clear.js', {}) : Promise.resolve({ ok: true });
         return first.then(function (r) {
           if (!r.ok) throw new Error('clear failed ' + r.status);
@@ -1217,6 +1290,7 @@
       })
       .then(function (r) {
         if (!r.ok) throw new Error('add failed ' + r.status);
+        dropSafetyCopy();
         var restore = {};
         if (cart.note) restore.note = cart.note;
         if (cart.attributes && Object.keys(cart.attributes).length) restore.attributes = cart.attributes;
@@ -1230,7 +1304,7 @@
         if (!cleared) return false;
         // The cart was emptied but the add was refused: put the old cart back before the normal Buy Now runs.
         return addOneByOne(cart.items.slice().reverse().map(lineToItem))
-          .then(function () { return false; }, function () { return false; });
+          .then(function () { dropSafetyCopy(); return false; }, function () { return false; });
       })
       .then(function (ok) {
         busy = false;
@@ -1267,7 +1341,7 @@
       var mo = new MutationObserver(function () { updateDrawerEmptyState(lastCart); });
       mo.observe(drawer, { childList: true, subtree: true });
     }
-    sync();
+    restoreAfterInterrupt().then(sync); // HOK 2026-12-20: put the bag back if the last page closed mid-sort
     try {
       if (sessionStorage.getItem('freeProductPendingSync')) {
         sessionStorage.removeItem('freeProductPendingSync');
