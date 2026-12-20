@@ -391,7 +391,7 @@
     var cartItems = document.getElementById('cart-items');
     if (cartItems && typeof cartItems.renderAndShowItems === 'function') {
       try {
-        var result = cartItems.renderAndShowItems(true);
+        var result = cartItems.renderAndShowItems(!restoring);
         return (result && typeof result.then === 'function') ? result : Promise.resolve();
       } catch (e) {
         console.warn('[free-product] renderAndShowItems failed, falling back to generic refresh', e);
@@ -802,6 +802,7 @@
     if (isCartWrite(url) && !isOwn) {
       pendingWrites++;
       cartDirty = true;
+      restoring = false;
       if (!busy) dropSafetyCopy(); // the shopper changed the cart: an old copy no longer applies
       var isAdd = /\/cart\/add/.test(url);
       var settle = function () { pendingWrites = Math.max(0, pendingWrites - 1); };
@@ -954,6 +955,7 @@
   // emptying, removed once the cart is confirmed full again, and put back by restoreAfterInterrupt() on the next page.
   var SAFETY_KEY = 'hokCartRebuild';
   var SAFETY_MS = 60000;
+  var restoring = false; // true while a bag is being put back: the cart sidebar must not open by itself
   function saveSafetyCopy(cart) {
     var paid = cart.items.filter(function (i) { return !isGiftItem(i); }).map(lineToItem);
     if (!paid.length) return;
@@ -997,6 +999,8 @@
         if (!readSafetyCopy()) return false; // the shopper changed the cart meanwhile
         var missing = missingFrom(c);
         if (!missing.length) { dropSafetyCopy(); return false; }
+        restoring = true;
+        setTimeout(function () { restoring = false; }, 15000);
         dbg('putting back ' + missing.length + ' line(s) after an interrupted sort');
         return addOneByOne(missing.slice().reverse()).then(getCart).then(function (now) {
           if (missingFrom(now).length === copy.items.length) return false; // nothing could be added: keep the copy
