@@ -1876,7 +1876,9 @@ if (!customElements.get('product-model')) {
 }
 
 window.ProductModel = {
+  // The 3D viewer is only fetched when the page really shows a 3D product model.
   loadShopifyXR() {
+    if (!document.querySelector('product-model')) return;
     Shopify.loadFeatures([
       {
         name: 'shopify-xr',
