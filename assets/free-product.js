@@ -963,6 +963,7 @@
       sessionStorage.setItem(SAFETY_KEY, JSON.stringify({
         t: Date.now(),
         items: paid,
+        all: cart.items.map(lineToItem), // checkout order: bags first, then the gifts
         note: cart.note || '',
         attributes: cart.attributes || {},
         codes: (cart.discount_codes || []).map(function (c) { return c.code; }).filter(Boolean)
@@ -978,6 +979,16 @@
     if (!copy || !copy.items || !copy.items.length) return null;
     if (Date.now() - copy.t > SAFETY_MS) { dropSafetyCopy(); return null; }
     return copy;
+  }
+  // The paid lines of `lines`, in the order of `wanted`; unknown lines last.
+  function orderLike(lines, wanted) {
+    var rank = function (l) {
+      for (var i = 0; i < wanted.length; i++) {
+        if (wanted[i].id === l.variant_id && JSON.stringify(wanted[i].properties || {}) === JSON.stringify(l.properties || {})) return i;
+      }
+      return wanted.length;
+    };
+    return lines.filter(function (l) { return !isGiftItem(l); }).sort(function (a, b) { return rank(a) - rank(b); });
   }
   // Runs on page load. Resolves when the cart is whole again; does nothing when there is no copy.
   function restoreAfterInterrupt() {
@@ -1002,7 +1013,17 @@
         restoring = true;
         setTimeout(function () { restoring = false; }, 15000);
         dbg('putting back ' + missing.length + ' line(s) after an interrupted sort');
-        return addOneByOne(missing.slice().reverse()).then(getCart).then(function (now) {
+        // Empty cart: put everything back in one request, in checkout order (bags first, gifts last; each add goes on
+        // top, so reversed). Anything else in the cart: add only the missing bags, the usual sort does the rest.
+        var put = c.items.length || !copy.all ? addOneByOne(missing.slice().reverse())
+          : postJSON('/cart/add.js', { items: copy.all.slice().reverse() }).then(function (r) {
+            if (!r.ok) return addOneByOne(missing.slice().reverse());
+          });
+        return put.then(getCart).then(function (now) {
+          // Remember the bags' order as it was, as rebuildCart does.
+          var seq = { __next: 1 };
+          orderLike(now.items, copy.items).forEach(function (it) { seq[it.key] = seq.__next; seq.__next++; });
+          writeSeq(seq);
           if (missingFrom(now).length === copy.items.length) return false; // nothing could be added: keep the copy
           dropSafetyCopy();
           var restore = {};
@@ -1284,7 +1305,11 @@
           gifts.push(itemFor(chosenVariant(g, lines)));
         });
         var addList = paid.concat(gifts).reverse(); // each add goes on top
-        if (cart.items.length) saveSafetyCopy(cart);
+        if (cart.items.length) {
+          saveSafetyCopy({
+            items: orderedForCheckout(cart, readSeq()), note: cart.note, attributes: cart.attributes, discount_codes: cart.discount_codes
+          });
+        }
         var first = cart.items.length ? postJSON('/cart/clear.js', {}) : Promise.resolve({ ok: true });
         return first.then(function (r) {
           if (!r.ok) throw new Error('clear failed ' + r.status);
