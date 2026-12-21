@@ -1,0 +1,41 @@
+{%- comment -%}
+  The full Organization schema, in one place. Print it once per page.
+  - Homepage + product pages: printed by sections/header.liquid (passes the header logo)
+  Accepts: logo {image} optional
+{%- endcomment -%}
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": {{ shop.url | append: '/#organization' | json }},
+  "name": {{ shop.name | json }},
+  "legalName": "House of Kiyaara Arts Private Limited",
+  "url": {{ shop.url | json }},
+  {%- if logo %}
+  "logo": {
+    "@type": "ImageObject",
+    "url": {{ logo | image_url: width: 500 | prepend: 'https:' | replace: 'https:https:', 'https:' | json }}
+  },
+  {%- endif %}
+  "email": "support@houseofkiyaara.com",
+  "telephone": "+91-9619100226",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "107, Purshottam Thakkar Industrial Estate, 20, Champsi Bhimji Road, Anjirwadi, Mazagaon",
+    "addressLocality": "Mumbai",
+    "addressRegion": "Maharashtra",
+    "postalCode": "400010",
+    "addressCountry": "IN"
+  },
+  "sameAs": [
+    {%- capture same_as_json -%}
+      {{- settings.social_instagram_link | json | append: ',' -}}
+      {{- settings.social_facebook_link | json | append: ',' -}}
+      {{- settings.social_pinterest_link | json | append: ',' -}}
+      {{- settings.social_youtube_link | json -}}
+    {%- endcapture -%}
+    {{ same_as_json | replace: '"",', '' | replace: ',""', '' | strip }}
+  ]
+}
+</script>
