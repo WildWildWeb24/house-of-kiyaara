@@ -16,7 +16,7 @@
       ],
       "settings": {
         "color_scheme": "",
-        "posts_per_page": 16,
+        "posts_per_page": 50,
         "show_blog_title": true,
         "enable_filtering": true,
         "center_text": false,
