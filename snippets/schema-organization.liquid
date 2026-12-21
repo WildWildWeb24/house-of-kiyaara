@@ -1,13 +1,12 @@
 {%- comment -%}
   Entities referenced by @id from Product schema (offers -> seller / return policy).
-  - Homepage: the one Organization is printed by sections/header.liquid
-  - Product pages: full Organization (snippets/schema-organization-full.liquid)
+  - Homepage + product pages: the one full Organization is printed by sections/header.liquid
+    (snippets/schema-organization-full.liquid)
   - Product pages: MerchantReturnPolicy + Product (see snippets/schema-product.liquid)
-  The header section also prints a basic Organization on all pages except the homepage, and the homepage WebSite (sitelinks search box).
+  The header section also prints a basic Organization on all other pages, and the homepage WebSite (sitelinks search box).
 {%- endcomment -%}
 
 {%- if request.page_type == 'product' -%}
-  {%- render 'schema-organization-full', logo: shop.brand.logo -%}
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",

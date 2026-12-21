@@ -272,8 +272,8 @@
   {{- settings.social_vimeo_link | json -}}
 {% endcapture %}
 
-{%- if request.page_type == 'index' -%}
-  {%- comment -%} One Organization on the homepage: full details + header logo {%- endcomment -%}
+{%- if request.page_type == 'index' or request.page_type == 'product' -%}
+  {%- comment -%} One Organization on the homepage and product pages: full details + header logo {%- endcomment -%}
   {%- render 'schema-organization-full', logo: logo_image -%}
 {%- else -%}
 <script type="application/ld+json">
