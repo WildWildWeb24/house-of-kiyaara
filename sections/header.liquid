@@ -272,6 +272,10 @@
   {{- settings.social_vimeo_link | json -}}
 {% endcapture %}
 
+{%- if request.page_type == 'index' -%}
+  {%- comment -%} One Organization on the homepage: full details + header logo {%- endcomment -%}
+  {%- render 'schema-organization-full', logo: logo_image -%}
+{%- else -%}
 <script type="application/ld+json">
   {
     "@context": "http://schema.org",
@@ -284,6 +288,7 @@
     "url": {{ request.origin | append: page.url | json }}
   }
 </script>
+{%- endif -%}
 
 {%- if request.page_type == 'index' -%}
   {% assign potential_action_target = request.origin | append: routes.search_url | append: "?q={search_term_string}" %}
