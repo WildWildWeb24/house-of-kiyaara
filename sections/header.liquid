@@ -257,38 +257,8 @@
   endif
 -%}
 
-{% capture same_as_json_string %}
-  {{- settings.social_twitter_link | json | append: ',' -}}
-  {{- settings.social_facebook_link | json | append: ',' -}}
-  {{- settings.social_pinterest_link | json | append: ',' -}}
-  {{- settings.social_instagram_link | json | append: ',' -}}
-  {{- settings.social_linkedin_link | json | append: ',' -}}
-  {{- settings.social_tiktok_link | json | append: ',' -}}
-  {{- settings.social_tumblr_link | json | append: ',' -}}
-  {{- settings.social_twitch_link | json | append: ',' -}}
-  {{- settings.social_untappd_link | json | append: ',' -}}
-  {{- settings.social_snapchat_link | json | append: ',' -}}
-  {{- settings.social_youtube_link | json | append: ',' -}}
-  {{- settings.social_vimeo_link | json -}}
-{% endcapture %}
-
-{%- if request.page_type == 'index' or request.page_type == 'product' -%}
-  {%- comment -%} One Organization on the homepage and product pages: full details + header logo {%- endcomment -%}
-  {%- render 'schema-organization-full', logo: logo_image -%}
-{%- else -%}
-<script type="application/ld+json">
-  {
-    "@context": "http://schema.org",
-    "@type": "Organization",
-    "name": {{ shop.name | json }},
-    {% if logo_image -%}
-      "logo": {{ logo_image | image_url: width: 500 | prepend: "https:" | json }},
-    {% endif -%}
-    "sameAs": [{{ same_as_json_string | remove: '"",' | strip }}],
-    "url": {{ request.origin | append: page.url | json }}
-  }
-</script>
-{%- endif -%}
+{%- comment -%} The one Organization schema, same on every page: full details + header logo {%- endcomment -%}
+{%- render 'schema-organization-full', logo: logo_image -%}
 
 {%- if request.page_type == 'index' -%}
   {% assign potential_action_target = request.origin | append: routes.search_url | append: "?q={search_term_string}" %}
