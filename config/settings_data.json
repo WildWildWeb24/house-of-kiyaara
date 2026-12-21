@@ -101,7 +101,7 @@
     "collection_card_title_font": "card-title font-body style--bold",
     "collection_card_title_sm_size_multiplier": "sm-size--small",
     "collection_card_title_size_multiplier": "size--small",
-    "article_card_aspect_ratio": "natural",
+    "article_card_aspect_ratio": "square",
     "article_card_fill_rule": "cover",
     "article_card_options": "traditional",
     "article_card_text_alignment": "left",

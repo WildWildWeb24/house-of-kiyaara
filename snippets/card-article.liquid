@@ -13,6 +13,12 @@
   capture card_images
     render 'picture', image_default: article.image, aspect_ratio: aspect_ratio, preload: preload, sizes: sizes, sizing_rule: sizing_rule
   endcapture
+
+  # Keeps the bag in view when the image is cropped
+  capture image_focus
+    render 'article-image-focus', image: article.image
+  endcapture
+  assign image_focus = image_focus | strip
 %}
 {% comment %} CARD BODY {% endcomment %}
 {% capture card_body %}
@@ -44,7 +50,7 @@
 {% endcapture %}
 
 <div class="card card--article card--{{ card_type }}">
-  <a href="{{ article.url }}" class="card-media">
+  <a href="{{ article.url }}" class="card-media"{% if image_focus != blank %} style="--article-image-focus: {{ image_focus }};"{% endif %}>
     {{ card_images }}
   </a>
 

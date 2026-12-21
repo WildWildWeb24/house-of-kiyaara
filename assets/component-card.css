@@ -25,6 +25,9 @@
   position: relative;
   overflow: hidden;
 }
+.card--article .card-media img {
+  object-position: var(--article-image-focus, center center);
+}
 .card-body {
   padding: var(--card-body-padding);
 }

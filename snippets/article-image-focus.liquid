@@ -1,0 +1,48 @@
+{%- comment -%}
+  Which part of a blog feature image stays in view when the blog feed crops it to 1:1.
+  Positions were set by eye so the bag (or the scarf, where there is no bag) is in focus.
+
+  Accepts:
+  - image: {Object} article.image
+
+  Outputs an object-position value, or nothing for images that are already 1:1.
+  To adjust an image, move its file name to another "when" group:
+  0% keeps the top (or left) of the photo, 100% keeps the bottom (or right).
+{%- endcomment -%}
+{%- liquid
+  if image != blank and image.width != image.height
+    assign file_name = image | image_url | split: '?' | first | split: '/' | last
+
+    case file_name
+      when 'Auralis_Handbag_Deep_Sea_Blue.webp'
+        echo '50% 32%'
+      when 'Dawn_Tote_Bag_Navy.webp', 'Elisse_Backpack_Midnight_Blue.webp'
+        echo '50% 35%'
+      when 'Auralis_Handbag_Dusty_Teal.webp', 'Ila_Sling_Bag_Mustard.webp'
+        echo '50% 45%'
+      when 'Elisse_Backpack_Sky_Blue.webp', 'In_Bloom_Handbag_Forest_Green.webp', 'Farasha_Greeting_Cards_Set_of_4_Influencer_01.webp', 'muse-large-square-scarf-midnight-blue-influencer-02.webp', 'House-of-kiyaara-scarf-1.png'
+        echo '50% 50%'
+      when 'Pixi_Zipper_Wallet_Midnight_Blue_Influencer_03.jpg', 'Ila_Sling_Bag_Grey-Blue.webp', 'Screenshot_2026-04-08_at_10.02.14_AM.png'
+        echo '50% 60%'
+      when 'Auralis_Handbag_Deep_Sea_Blue_Influencer_04.webp', 'Avelin_Shoulder_Bag_Beige.webp'
+        echo '50% 67%'
+      when 'Knotty_Bucket_Bag_Beige.webp', 'Flutter_Clutch_Bag_Sky_Blue.webp'
+        echo '50% 78%'
+      when 'Flutter_Clutch_Bag_Midnight_Blue.webp', 'Flutter_Clutch_Bag_Forest_Green.webp', 'Noa_Shoulder_Bag_White.webp', 'Knotty_Bucket_Bag_Brown_22857070-4eec-43e2-a2a6-a5fb3ba13408.webp'
+        echo '50% 87%'
+      when 'Flutter_Clutch_Bag_Sky_Blue_Influencer_04.webp', 'meadow-trail-large-square-scarf-forest-green-influencer-01.webp', 'headscarf-dottie-medium-square-sky-blue-scarf_fa7d2e6c-8e10-41ac-9e8d-a35b90206d2a.jpg', 'Meadow_Medium_Square_Scarf_Forest_Green_Influencer_01.webp', 'dottie-medium-square-scarf-sky-blue-influencer-01.webp', 'meadow-medium-square-scarf-forest-green-influencer-02.webp', 'dottie-large-square-scarf-sky-blue-influencer-01_228a31b0-3458-4990-bbbc-752f63d7020a.webp'
+        echo '50% 0%'
+      when 'elisse-backpack-midnight-blue-influencer-02.webp', 'In_Bloom_Handbag_Forest_Green_Influencer_03.webp', 'flutter-clutch-bag-forest-green-influencer-03.webp', 'flutter-clutch-bag-forest-green-influencer-03_29e5d7f4-923e-48f2-b76c-2503c1b8e5b8.webp', 'flutter-clutch-bag-forest-green-influencer-03_6fc27416-ca70-4705-a2eb-019ef328dfd0.webp', 'Avelin_Shoulder_Bag_Navy.webp', 'Renata_Tote_Bag_Tan_Influencer_01.webp', 'Elisse_Backpack_Forest_Green.webp', 'Moonkiss_Tote_Bag_White.webp', 'Fable_Sling_Crossbody_Bag_Black.webp', 'Renata_Tote_Bag_Black.webp', 'Noa_Shoulder_Bag_Mustard.webp', 'In_Bloom_Handbag_Sky_Blue.webp', 'Kiyaara-Bundles-4_96e6c0a2-4b2f-47a0-9cb2-363ab63a00bf.jpg', 'Muse_Twilly_Midnight_Blue_Influencer_01.webp', 'In_Bloom_Handbag_Midnight_Blue.webp', 'Knotty_Bucket_Bag_Brown_Influencer_03.jpg', 'Renata_Tote_Bag_Tan.webp'
+        echo '50% 100%'
+      when 'Picture_1_7ad2511a-5836-4227-93f9-5e139a36fa24.jpg'
+        echo '100% 50%'
+      else
+        # New images: bags usually sit in the lower half of a portrait photo
+        if image.height > image.width
+          echo '50% 80%'
+        else
+          echo '50% 50%'
+        endif
+    endcase
+  endif
+-%}
