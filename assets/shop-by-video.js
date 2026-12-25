@@ -191,6 +191,7 @@
       }
       el('info').replaceChildren(...document.importNode(found.querySelector('[data-part=info]'), true).childNodes);
       el('bar').replaceChildren(document.importNode(found.querySelector('[data-part=bar]'), true));
+      if (colour) pop.querySelector('[data-colour][aria-current=true]')?.focus({ preventScroll: true }); // the tapped button was replaced
     } catch (error) {
       if (id === request) location.href = url; // details could not load: go to the product page instead
     }
