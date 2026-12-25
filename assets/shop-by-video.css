@@ -54,6 +54,7 @@
 .shop-video-pop__wait strong{display:block;font-weight:inherit;font-size:20px}
 .shop-video-pop__product .product-actions-bar,.shop-video-pop__product .media-area{display:none}
 .shop-video-pop__product .product-buy-bar{width:100%}
+.shop-video-pop__product .jdgm-review-widget{padding-inline:16px}
 
 .shop-video-share{position:fixed;inset:0;height:fit-content;border:0;width:100%;max-width:470px;margin:auto auto 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));background:#fff;color:#000}
 .shop-video-share::backdrop{background:rgba(0,0,0,.45)}
@@ -85,7 +86,11 @@ body.shop-video-lock{position:fixed;left:0;right:0;width:100%}
   .shop-video-pop__product{--container-margin:16px;--drawer-padding:20px}
   .shop-video-pop__product .container{max-width:none;width:100%}
   .shop-video-pop__product .grid--product-main-content{display:block}
-  .shop-video-pop__product .content-column{margin-top:0;padding:16px 16px 0}
+  .shop-video-pop__product .grid--product-main-content .content-column.content-column{margin-top:0;padding:16px 16px 0}
+  .shop-video-pop__product .section--product-media-gallery .gridy-track{grid-auto-columns:38%!important;grid-template-columns:none!important;grid-auto-flow:column}
+  /* The theme places its side panels by the width of the screen; here they belong to the pop-up */
+  .shop-video-pop__product .drawer.drawer.drawer .drawer-panel{width:100%;transform:translateX(110%)}
+  .shop-video-pop__product .drawer.is-open.is-open.is-open .drawer-panel{transform:none}
   .shop-video-pop__product .sm-down-hide{display:none!important}
   .shop-video-pop__product .product-action-buttons.sm-hide{display:flex!important;padding:0 16px}
   .shop-video-pop__product .product-block{margin-top:var(--sm-mt)}
