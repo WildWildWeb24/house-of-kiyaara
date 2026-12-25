@@ -182,6 +182,17 @@
     document.head.append(copy);
   };
 
+  // Judge.me looks for its reviews box only at page load, so its loader is run again for each bag
+  const startReviews = () => {
+    const loader = [...document.scripts].find((s) => /judgeme.*\/loader\.js/.test(s.src));
+    if (!loader || !window.jdgm || !el('product').querySelector('#judgeme_product_reviews')) return;
+    window.jdgm._loaderExecuted = false;
+    const copy = document.createElement('script');
+    copy.src = loader.src;
+    copy.onload = () => copy.remove();
+    document.body.append(copy);
+  };
+
   const mount = async (page) => {
     const sections = [...page.querySelectorAll('main > .shopify-section')].filter((s) => !s.matches('.section--product-recommendations'));
     await Promise.all([...page.querySelectorAll('head link[rel=stylesheet][href*="/assets/template-product"], head link[rel=stylesheet][href*="/assets/component-product"]'),
@@ -197,6 +208,7 @@
       sections.forEach((s) => s.querySelectorAll('script').forEach(runScript));
       page.querySelectorAll('script[src*="portable-wallets"]').forEach(runScript); // Buy it now
       if (typeof LazyVideoPosters !== 'undefined') { new LazyVideoPosters(); new AutoplayVideosObserver(); }
+      startReviews();
     };
   };
 
@@ -320,6 +332,15 @@
     if (e.target.closest('product-form')) track('shop_video_add_to_cart', current);
   });
   const themeLayer = () => pop.querySelector('.drawer.is-open, .modal.is-open');
+  // The video waits while a tab or the gallery is open on top of it
+  let layerOpen = false;
+  new MutationObserver(() => {
+    const open = !!themeLayer();
+    if (open === layerOpen) return;
+    layerOpen = open;
+    if (open) big.pause();
+    else if (popOpen && current.video && !pop.classList.contains('is-behind')) big.play().catch(() => {});
+  }).observe(el('product'), { attributes: true, attributeFilter: ['class'], subtree: true });
 
   let x = 0;
   let y = 0;
