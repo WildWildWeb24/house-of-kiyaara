@@ -206,7 +206,7 @@
       assign hok_noindex = false
       if request.page_type == 'collection'
         case collection.handle
-          when 'all', 'all-products', 'all-products-sitewide-auto'
+          when 'all', 'all-products', 'all-products-sitewide-auto', 'free-twilly-eligible-products'
             assign hok_noindex = true
         endcase
       elsif request.page_type == 'list-collections'
