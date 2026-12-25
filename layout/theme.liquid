@@ -198,6 +198,27 @@
     {%- if request.page_type != 'index' -%}{%- render 'home-only-widgets' -%}{%- endif -%}
     {{ content_for_header }}
 
+    {%- comment -%}
+      HOK 2026-12-25: keep duplicate / internal listing pages out of Google. They must NOT be blocked in
+      templates/robots.txt.liquid, or Google cannot read this tag. Products and articles are not affected.
+    {%- endcomment -%}
+    {%- liquid
+      assign hok_noindex = false
+      if request.page_type == 'collection'
+        case collection.handle
+          when 'all', 'all-products', 'all-products-sitewide-auto'
+            assign hok_noindex = true
+        endcase
+      elsif request.page_type == 'page' and page.handle == 'kp-account'
+        assign hok_noindex = true
+      elsif request.page_type == 'blog' and blog.handle == 'news'
+        assign hok_noindex = true
+      endif
+    -%}
+    {%- if hok_noindex %}
+    <meta name="robots" content="noindex, follow">
+    {%- endif %}
+
     {%- comment -%} Everything else, e.g. SEO metas etc. below here {%- endcomment -%}
     {% if page_description -%}
       <meta name="description" content="{{ page_description | escape }}">
