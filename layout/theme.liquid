@@ -209,6 +209,8 @@
           when 'all', 'all-products', 'all-products-sitewide-auto'
             assign hok_noindex = true
         endcase
+      elsif request.page_type == 'list-collections'
+        assign hok_noindex = true
       elsif request.page_type == 'page' and page.handle == 'kp-account'
         assign hok_noindex = true
       elsif request.page_type == 'blog' and blog.handle == 'news'
