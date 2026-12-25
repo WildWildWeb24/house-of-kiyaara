@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "shop_by_video": {
+      "type": "shop-by-video",
+      "settings": {
+        "heading": "Shop by video",
+        "text": "See every bag in motion, then make it yours.",
+        "collection": "all-bags",
+        "add_to_cart": false,
+        "stand_ins": true,
+        "color_scheme": "default"
+      }
+    }
+  },
+  "order": ["shop_by_video"]
+}

@@ -1,0 +1,282 @@
+/* HOK: Shop by video (sections/shop-by-video.liquid) */
+(() => {
+  const root = document.querySelector('[data-shop-video]');
+  if (!root || root.dataset.ready) return;
+  root.dataset.ready = '1';
+
+  const posts = [...root.querySelectorAll('[data-post]')];
+  if (!posts.length) return;
+
+  const pop = root.querySelector('[data-pop]');
+  const shareBox = root.querySelector('[data-share-box]');
+  document.body.append(pop); // on top of the header, below the cart drawer
+  const el = (name) => pop.querySelector(`[data-pop-${name}]`);
+  const isDesktop = () => innerWidth >= 768;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData;
+  const track = (event, post) => {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event, video_product: post.title, video_product_id: post.id });
+  };
+  const soundIcon = (off) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="${off ? 'M17 9l5 6M22 9l-5 6' : 'M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12'}"/></svg>`;
+
+  /* ---------- Feed: the row nearest the middle of the screen plays ---------- */
+  const video = (post) => post.querySelector('video');
+  const play = (post) => post.querySelector('[data-open]');
+  const visible = new Set();
+  let feedSound = false;
+  let soundPost = null; // on computers three videos play together, so only this one has sound
+  let popOpen = false;
+
+  const quiet = (post) => !feedSound || (isDesktop() && post !== soundPost);
+  const paintSound = () => posts.forEach((post) => {
+    const button = post.querySelector('[data-mute]');
+    const off = quiet(post);
+    button.setAttribute('aria-label', off ? 'Unmute video' : 'Mute video');
+    button.firstElementChild.innerHTML = soundIcon(off);
+  });
+
+  const start = (post) => {
+    const v = video(post);
+    if (!v.src) v.src = post.dataset.video;
+    v.muted = quiet(post);
+    if (!v.paused) return;
+    v.play().then(() => {
+      play(post).classList.add('is-on');
+      play(post).classList.remove('is-blocked');
+    }).catch((error) => {
+      if (error.name !== 'NotAllowedError') return;
+      if (!v.muted) { feedSound = false; paintSound(); start(post); } else play(post).classList.add('is-blocked');
+    });
+  };
+
+  const choose = () => {
+    let wanted = [];
+    if (!popOpen && !calm && !document.hidden) {
+      const distance = (post) => {
+        const r = play(post).getBoundingClientRect();
+        return Math.abs(r.top + r.height / 2 - innerHeight / 2);
+      };
+      const all = [...visible].map((post) => [post, distance(post)]);
+      const best = Math.min(...all.map((x) => x[1]));
+      wanted = all.filter((x) => x[1] - best < 4).map((x) => x[0]);
+    }
+    posts.forEach((post) => (wanted.includes(post) ? start(post) : video(post).pause()));
+  };
+  let timer;
+  const later = () => { clearTimeout(timer); timer = setTimeout(choose, 90); };
+
+  const watcher = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      const post = e.target.closest('[data-post]');
+      if (e.intersectionRatio >= 0.5) visible.add(post); else visible.delete(post);
+    });
+    later();
+  }, { threshold: [0, 0.5] });
+  posts.forEach((post) => {
+    watcher.observe(play(post));
+    if (calm) play(post).classList.add('is-blocked');
+  });
+  addEventListener('scroll', later, { passive: true });
+  addEventListener('resize', () => { paintSound(); later(); });
+  document.addEventListener('visibilitychange', later);
+  paintSound();
+
+  /* ---------- Likes: kept on this device only ---------- */
+  let likes = [];
+  try { likes = JSON.parse(localStorage.getItem('hokVideoLikes')) || []; } catch (e) { /* private mode */ }
+  const paintLikes = () => posts.forEach((post) => post.querySelector('[data-like]').setAttribute('aria-pressed', likes.includes(post.dataset.id)));
+  paintLikes();
+
+  /* ---------- Share: the phone's own menu, or a small sheet ---------- */
+  const share = async (post) => {
+    const url = new URL(post.dataset.url, location.origin).href;
+    const title = post.dataset.title;
+    track('shop_video_share', { title, id: post.dataset.id });
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    shareBox.querySelector('[data-share-title]').textContent = `Share ${title}`;
+    shareBox.querySelector('[data-share-link]').value = url;
+    shareBox.querySelector('[data-share-copy]').textContent = 'Copy link';
+    shareBox.querySelector('[data-share-wa]').href = `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`;
+    shareBox.showModal();
+  };
+  shareBox.addEventListener('click', async (e) => {
+    if (e.target === shareBox || e.target.closest('[data-share-close]')) shareBox.close();
+    const copy = e.target.closest('[data-share-copy]');
+    if (!copy) return;
+    const input = shareBox.querySelector('[data-share-link]');
+    let done = true;
+    try { await navigator.clipboard.writeText(input.value); } catch (err) { input.select(); done = document.execCommand('copy'); }
+    copy.textContent = done ? 'Link copied' : 'Copy the link above';
+  });
+
+  root.addEventListener('click', (e) => {
+    const post = e.target.closest('[data-post]');
+    if (!post) return;
+    const info = { title: post.dataset.title, id: post.dataset.id };
+    if (e.target.closest('[data-open]')) openPop(posts.indexOf(post));
+    else if (e.target.closest('[data-mute]')) { feedSound = quiet(post); soundPost = post; paintSound(); choose(); }
+    else if (e.target.closest('[data-share]')) share(post);
+    else if (e.target.closest('[data-view]')) track('shop_video_view_product', info);
+    else if (e.target.closest('[data-add]')) track('shop_video_add_to_cart', info);
+    else if (e.target.closest('[data-like]')) {
+      const id = post.dataset.id;
+      likes = likes.includes(id) ? likes.filter((x) => x !== id) : [...likes, id];
+      paintLikes();
+      try { localStorage.setItem('hokVideoLikes', JSON.stringify(likes)); } catch (err) { /* private mode */ }
+    }
+  });
+
+  /* ---------- Pop-up ---------- */
+  const big = el('video');
+  const details = new Map();
+  let index = 0;          // place in the feed
+  let current = {};       // product shown now (can be another colour)
+  let scrollTop = 0;
+  let opener = null;
+  let wantSound = true;
+  let request = 0;
+
+  const load = (url) => {
+    const path = url.split('?')[0];
+    if (!details.has(path)) {
+      details.set(path, fetch(`${path}?section_id=shop-video-details`)
+        .then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then((html) => {
+          const found = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-details]');
+          if (!found) throw new Error('No details');
+          return found;
+        })
+        .catch((error) => { details.delete(path); throw error; }));
+    }
+    return details.get(path);
+  };
+
+  const paintPopSound = () => {
+    el('sound').innerHTML = soundIcon(big.muted);
+    el('sound').setAttribute('aria-label', big.muted ? 'Turn sound on' : 'Turn sound off');
+  };
+
+  const setVideo = (src, cover) => {
+    el('frame').classList.remove('is-on');
+    el('cover').src = cover;
+    big.pause();
+    current.video = src;
+    el('sound').hidden = !src;
+    if (!src) { big.removeAttribute('src'); big.load(); return; }
+    big.muted = !wantSound;
+    big.src = src;
+    big.play().catch((e) => {
+      if (e.name !== 'NotAllowedError') return;
+      big.muted = true;
+      paintPopSound();
+      big.play().catch(() => {});
+    });
+    paintPopSound();
+  };
+  big.addEventListener('playing', () => el('frame').classList.add('is-on'));
+
+  const fill = async (url, colour) => {
+    const id = ++request;
+    el('body').scrollTop = 0;
+    el('info').scrollTop = 0;
+    if (!colour) { el('info').replaceChildren(); el('bar').replaceChildren(); }
+    try {
+      const found = await load(url);
+      if (id !== request || !popOpen) return;
+      if (colour) {
+        current = { title: found.dataset.title, id: found.querySelector('quick-add')?.dataset.productId };
+        setVideo(found.dataset.video, found.dataset.cover);
+      }
+      el('info').replaceChildren(...document.importNode(found.querySelector('[data-part=info]'), true).childNodes);
+      el('bar').replaceChildren(document.importNode(found.querySelector('[data-part=bar]'), true));
+    } catch (error) {
+      if (id === request) location.href = url; // details could not load: go to the product page instead
+    }
+  };
+
+  const show = (i) => {
+    index = i;
+    const { url, title, video: src, cover, id } = posts[i].dataset;
+    current = { title, id };
+    el('pos').textContent = `${i + 1} of ${posts.length}`;
+    el('prev').disabled = i === 0;
+    el('next').disabled = i === posts.length - 1;
+    pop.setAttribute('aria-label', title);
+    setVideo(src, cover);
+    fill(url);
+    track('shop_video_open', current);
+  };
+  const move = (step) => { const i = index + step; if (posts[i]) { el('hint').classList.add('is-off'); show(i); } };
+
+  function openPop(i) {
+    opener = document.activeElement;
+    scrollTop = scrollY;
+    popOpen = true;
+    choose();
+    document.body.style.top = `-${scrollTop}px`;
+    document.body.classList.add('shop-video-lock');
+    pop.hidden = false;
+    wantSound = true;
+    show(i);
+    el('hint').classList.remove('is-off');
+    setTimeout(() => el('hint').classList.add('is-off'), 3000);
+    el('close').focus({ preventScroll: true });
+  }
+  const closePop = () => {
+    popOpen = false;
+    request++;
+    big.pause();
+    pop.hidden = true;
+    document.body.classList.remove('shop-video-lock');
+    document.body.style.top = '';
+    scrollTo({ top: scrollTop, behavior: 'instant' });
+    opener?.focus({ preventScroll: true });
+    later();
+  };
+
+  pop.addEventListener('click', (e) => {
+    if (e.target === pop || e.target.closest('[data-pop-close]')) closePop();
+    else if (e.target.closest('[data-pop-prev]')) move(-1);
+    else if (e.target.closest('[data-pop-next]')) move(1);
+    else if (e.target.closest('[data-pop-sound]')) { big.muted = !big.muted; wantSound = !big.muted; paintPopSound(); }
+    else if (e.target.closest('[data-view]')) track('shop_video_view_product', current);
+    else if (e.target.closest('[data-add]')) track('shop_video_add_to_cart', current);
+    const colour = e.target.closest('[data-colour]');
+    if (colour && colour.getAttribute('aria-current') !== 'true') fill(colour.dataset.colour, true);
+  });
+
+  let x = 0;
+  let y = 0;
+  const frame = el('frame');
+  frame.addEventListener('dragstart', (e) => e.preventDefault());
+  frame.addEventListener('pointerdown', (e) => { x = e.clientX; y = e.clientY; });
+  frame.addEventListener('pointerup', (e) => {
+    const dx = e.clientX - x;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - y) * 1.4) move(dx < 0 ? 1 : -1);
+  });
+
+  // Sound goes off once the shopper scrolls past the video
+  new IntersectionObserver(([e]) => {
+    if (!popOpen) return;
+    const away = e.intersectionRatio < 0.4;
+    big.muted = away || !wantSound;
+    el('sound').hidden = away || !current.video;
+    paintPopSound();
+  }, { root: el('body'), threshold: [0, 0.4, 1] }).observe(frame);
+
+  // The cart drawer opens above the pop-up; the video waits behind it
+  document.addEventListener('ajaxProduct:added', () => { if (popOpen) big.muted = true, wantSound = false, paintPopSound(); });
+
+  pop.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.stopPropagation(); closePop(); }
+    if (e.key === 'ArrowRight' && !e.target.closest('.shop-video-pop__gallery')) move(1);
+    if (e.key === 'ArrowLeft' && !e.target.closest('.shop-video-pop__gallery')) move(-1);
+    if (e.key !== 'Tab') return;
+    const items = [...pop.querySelectorAll('button:not(:disabled), a[href], [tabindex="0"]')].filter((b) => b.getClientRects().length);
+    const [first, last] = [items[0], items[items.length - 1]];
+    if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+    else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+  });
+})();

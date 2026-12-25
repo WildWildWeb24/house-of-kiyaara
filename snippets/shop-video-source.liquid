@@ -1,0 +1,18 @@
+{%- comment -%}
+  Shop by video: prints one video's address and cover, separated by "|".
+  - video: {Media} a video (required)
+  Uses Shopify's 720p copy where snippets/video-small-copy.liquid lists one. New videos uploaded at 720p need no entry.
+{%- endcomment -%}
+{%- liquid
+  assign source = video.sources | where: 'format', 'mp4' | sort: 'height' | last
+  assign url = source.url
+  assign hash = url | split: '/' | last | split: '.' | first
+  capture small_name
+    render 'video-small-copy', hash: hash
+  endcapture
+  assign small_name = small_name | strip
+  if small_name != blank
+    assign url = url | split: hash | first | append: hash | append: '/' | append: hash | append: '.' | append: small_name
+  endif
+-%}
+{{- url }}|{{ video.preview_image | image_url: width: 750 -}}

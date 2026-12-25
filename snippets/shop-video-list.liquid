@@ -1,0 +1,32 @@
+{%- comment -%}
+  Shop by video: prints every Shop video of a product as "address|cover", one after another, separated by "~".
+  - product: {Product} (required)
+  Reads only the product metafield custom.shop_videos.
+
+  STAND-INS: until the first Shop videos are uploaded, themes that are NOT live can show existing clips so the page can be
+  reviewed. The live theme never shows them (theme.role check below). Switched by the "Show stand-in videos" checkbox.
+  - stand_ins: {Boolean} (optional)
+{%- endcomment -%}
+{%- liquid
+  assign shop_videos = product.metafields.custom.shop_videos.value
+  assign found = false
+  for video in shop_videos
+    if video.media_type == 'video'
+      if found
+        echo '~'
+      endif
+      assign found = true
+      render 'shop-video-source', video: video
+    endif
+  endfor
+
+  if found == false and stand_ins and theme.role != 'main'
+    assign video = product.metafields.custom.product_video.value
+    if video == blank
+      assign video = product.metafields.custom.influencer_img_01.value
+    endif
+    if video.media_type == 'video'
+      render 'shop-video-source', video: video
+    endif
+  endif
+-%}

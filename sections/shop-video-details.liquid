@@ -1,0 +1,79 @@
+{%- comment -%}
+  HOK 2026-12-25: product details inside the Shop by video pop-up.
+  Not added to any page. assets/shop-by-video.js requests it when a video is opened: /products/<handle>?section_id=shop-video-details
+{%- endcomment -%}
+{%- if product -%}
+  {%- liquid
+    assign title = product.title | escape
+    capture videos
+      render 'shop-video-list', product: product, stand_ins: true
+    endcapture
+    assign first_video = videos | strip | split: '~' | first | split: '|'
+    assign cover = first_video[1]
+    if cover == blank
+      assign cover = product.featured_image | image_url: width: 750
+    endif
+    assign features = product.metafields.custom.specification1 | metafield_tag
+    if features contains '<li'
+      assign features = features | split: '<li'
+    else
+      assign features = features | split: '<p'
+    endif
+  -%}
+  <div data-details data-title="{{ title }}" data-url="{{ product.url }}" data-video="{{ first_video[0] }}" data-cover="{{ cover }}">
+    <div data-part="info">
+      <div class="shop-video-pop__gallery" tabindex="0" role="group" aria-label="Photos of {{ title }}">
+        {%- assign images = product.media | where: 'media_type', 'image' -%}
+        {%- for media in images limit: 8 -%}
+          <img src="{{ media | image_url: width: 600 }}" width="600" height="600" loading="lazy" alt="{{ media.alt | default: product.title | escape }}">
+        {%- endfor -%}
+      </div>
+      <div class="shop-video-pop__text">
+        <h2>{{ product.title }}</h2>
+        {%- render 'price', product: product, show_discount: true -%}
+
+        {%- capture colours -%}
+          {%- for i in (1..3) -%}
+            {%- assign key = 'thumbnail_swatch_product_' | append: i -%}
+            {%- assign sibling = product.metafields.custom[key].value -%}
+            {%- if sibling != blank and sibling.available -%}
+              <button type="button" data-colour="{{ sibling.url }}" aria-label="{{ sibling.title | escape }}" aria-current="{% if sibling.id == product.id %}true{% else %}false{% endif %}"><img src="{{ sibling.featured_image | image_url: width: 160 }}" width="64" height="64" alt=""></button>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endcapture -%}
+        {%- if colours != blank -%}
+          <h3>Colour</h3>
+          <div class="shop-video-pop__colours">{{ colours }}</div>
+        {%- endif -%}
+
+        {%- capture feature_items -%}
+          {%- for feature in features offset: 1 limit: 3 -%}
+            {%- assign feature_text = feature | prepend: '<i' | strip_html | strip -%}
+            {%- if feature_text != blank -%}<li>{{ feature_text }}</li>{%- endif -%}
+          {%- endfor -%}
+        {%- endcapture -%}
+        {%- if feature_items != blank -%}
+          <h3>Key features</h3>
+          <ul>{{ feature_items }}</ul>
+        {%- endif -%}
+        <a class="shop-video-pop__full" href="{{ product.url }}" data-view>View full details</a>
+      </div>
+    </div>
+    <div data-part="bar">
+      <div class="shop-video-pop__buy"><span>{{ product.title }}</span><strong>{{ product.price | money }}</strong></div>
+      {%- if product.available == false -%}
+        <button type="button" class="shop-video__btn" disabled>Sold out</button>
+      {%- elsif product.variants.size > 1 -%}
+        <a class="shop-video__btn" href="{{ product.url }}" data-view>Choose options</a>
+      {%- else -%}
+        <quick-add data-variant-id="{{ product.selected_or_first_available_variant.id }}" data-product-id="{{ product.id }}">
+          <button type="button" class="shop-video__btn" data-add>Add to cart</button>
+        </quick-add>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{ "name": "Shop video details", "settings": [] }
+{% endschema %}

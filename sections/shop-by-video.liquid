@@ -1,0 +1,112 @@
+{%- comment -%}
+  HOK 2026-12-25: Shop by video. An Instagram-style feed: one post per row on phones, three on computers.
+  - Shows every product of the chosen collection that has a video in the metafield custom.shop_videos ("Shop videos").
+    Products without one are left out. A product with several videos gets one post per video.
+  - Only the row nearest the middle of the screen plays, muted. Nothing but covers loads until then.
+  - Tapping a video opens a pop-up. Its details come from sections/shop-video-details.liquid when it is opened.
+  Files: assets/shop-by-video.css, assets/shop-by-video.js, snippets/shop-video-list.liquid, snippets/shop-video-source.liquid
+{%- endcomment -%}
+{{ 'shop-by-video.css' | asset_url | stylesheet_tag }}
+
+{%- assign count = 0 -%}
+<div
+  id="{{ section.id }}"
+  class="shop-video color-{{ section.settings.color_scheme }}"
+  data-shop-video
+  data-stand-ins="{{ section.settings.stand_ins }}"
+>
+  <div class="shop-video__intro">
+    <h1>{{ section.settings.heading | default: page.title | escape }}</h1>
+    {%- if section.settings.text != blank -%}<p>{{ section.settings.text | escape }}</p>{%- endif -%}
+  </div>
+
+  <div class="shop-video__feed">
+    {%- paginate section.settings.collection.products by 100 -%}
+      {%- for product in section.settings.collection.products -%}
+        {%- capture videos -%}{%- render 'shop-video-list', product: product, stand_ins: section.settings.stand_ins -%}{%- endcapture -%}
+        {%- assign videos = videos | strip | split: '~' -%}
+        {%- for item in videos -%}
+          {%- liquid
+            assign parts = item | strip | split: '|'
+            assign count = count | plus: 1
+            assign title = product.title | escape
+          -%}
+          <article class="shop-video__post" data-post data-url="{{ product.url }}" data-title="{{ title }}" data-video="{{ parts[0] }}" data-cover="{{ parts[1] }}" data-id="{{ product.id }}">
+            <div class="shop-video__frame">
+              <button type="button" class="shop-video__play" data-open aria-label="Open {{ title }}">
+                <img src="{{ parts[1] }}" width="750" height="938" alt="" {% if count <= 3 %}{% if count == 1 %}fetchpriority="high"{% endif %}{% else %}loading="lazy"{% endif %}>
+                <video muted playsinline loop preload="none" tabindex="-1" aria-hidden="true"></video>
+                <span class="shop-video__tri"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></span>
+              </button>
+              <button type="button" class="shop-video__mute" data-mute aria-label="Unmute video"><span></span></button>
+            </div>
+            <div class="shop-video__actions">
+              <button type="button" data-like aria-pressed="false" aria-label="Like {{ title }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C5 15.500 2.500 12 2.500 8.400A4.9 4.9 0 0 1 12 6.600a4.9 4.9 0 0 1 9.500 1.800c0 3.600-2.500 7.100-9.500 12.100z"/></svg></button>
+              <button type="button" data-share aria-label="Share {{ title }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M7.500 8L12 3.500 16.500 8M5 12v8.500h14V12"/></svg></button>
+            </div>
+            <div class="shop-video__meta">
+              <a href="{{ product.url }}" data-view>
+                <span class="shop-video__name">{{ product.title }}</span>
+                {%- render 'price', product: product, show_discount: true -%}
+              </a>
+              {%- if section.settings.add_to_cart and product.available and product.variants.size == 1 -%}
+                <quick-add data-variant-id="{{ product.selected_or_first_available_variant.id }}" data-product-id="{{ product.id }}">
+                  <button type="button" class="shop-video__btn" data-add aria-label="Add {{ title }} to cart">Add to cart</button>
+                </quick-add>
+              {%- endif -%}
+            </div>
+          </article>
+        {%- endfor -%}
+      {%- endfor -%}
+    {%- endpaginate -%}
+  </div>
+
+  {%- if count == 0 -%}
+    <p class="shop-video__empty">New videos are on their way. <a href="{{ routes.all_products_collection_url | replace: '/all', '/all-bags' }}">See all bags</a></p>
+  {%- endif -%}
+
+  <div class="shop-video-pop" data-pop role="dialog" aria-modal="true" aria-label="Product video" hidden>
+    <div class="shop-video-pop__body" data-pop-body>
+      <div class="shop-video-pop__video" data-pop-frame>
+        <img data-pop-cover alt="">
+        <video data-pop-video playsinline loop preload="none"></video>
+        <span class="shop-video-pop__pill shop-video-pop__pos" data-pop-pos></span>
+        <span class="shop-video-pop__pill shop-video-pop__hint" data-pop-hint>Swipe for the next bag</span>
+        <button type="button" class="shop-video-pop__round shop-video-pop__prev" data-pop-prev aria-label="Previous video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="shop-video-pop__round shop-video-pop__next" data-pop-next aria-label="Next video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="shop-video-pop__round shop-video-pop__sound" data-pop-sound></button>
+      </div>
+      <div class="shop-video-pop__info" data-pop-info aria-live="polite"></div>
+      <div class="shop-video-pop__bar" data-pop-bar></div>
+      <button type="button" class="shop-video-pop__round shop-video-pop__close" data-pop-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+  </div>
+
+  <dialog class="shop-video-share" data-share-box aria-label="Share">
+    <div class="shop-video-share__head"><p data-share-title></p><button type="button" data-share-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+    <input data-share-link readonly aria-label="Link to share">
+    <div class="shop-video-share__go"><button type="button" class="shop-video__btn" data-share-copy>Copy link</button><a class="shop-video__btn shop-video__btn--line" data-share-wa target="_blank" rel="noopener">WhatsApp</a></div>
+  </dialog>
+</div>
+
+{%- unless settings.product_card_quick_buy -%}
+  <script src="{{ 'component-quick-buy.js' | asset_url }}" defer></script>
+{%- endunless %}
+<script src="{{ 'shop-by-video.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Shop by video",
+  "tag": "section",
+  "class": "section--shop-by-video",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Shop by video" },
+    { "type": "text", "id": "text", "label": "Text (computers only)", "default": "See every bag in motion, then make it yours." },
+    { "type": "collection", "id": "collection", "label": "Collection", "info": "Products in this collection that have a Shop video are shown, in the collection's order." },
+    { "type": "checkbox", "id": "add_to_cart", "label": "Add to cart button on each post", "default": false },
+    { "type": "checkbox", "id": "stand_ins", "label": "Show stand-in videos", "default": false, "info": "For reviewing on staging only. Never shows on the live theme." },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "default" }
+  ],
+  "presets": [{ "name": "Shop by video" }]
+}
+{% endschema %}
