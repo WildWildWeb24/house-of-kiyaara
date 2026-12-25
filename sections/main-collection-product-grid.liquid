@@ -35,8 +35,14 @@
     style="--mt: {{ custom_spacing.settings.margin_top | append: 'px' }}; --sm-mt: {{ custom_spacing.settings.sm_margin_top | append: 'px' }}; --pt: {{ custom_spacing.settings.padding_top | append: 'px' }}; --pb: {{ custom_spacing.settings.padding_bottom | append: 'px' }}; --sm-pt: {{ custom_spacing.settings.sm_padding_top | append: 'px' }}; --sm-pb: {{ custom_spacing.settings.sm_padding_bottom | append: 'px' }};"
     {%- endif %}>
 
-    {%- comment -%} HOK 2026-12-25: collection name as the page's H1. The "Collection banner" section has its own H1, so keep only one of them on. {%- endcomment -%}
+    {%- comment -%}
+      HOK 2026-12-25: visible H1 (collection name) only on the collections listed here. To add a page, add its handle.
+      The "Collection banner" section has its own H1, so keep only one of them on.
+    {%- endcomment -%}
+    {%- assign h1_collections = 'all-bags,bestsellers,curated-bundles,large-square-satin-scarves,printed-satin-stoles,everyday-bags-for-women,evening-bags-for-women,work-bags-for-women,weekend-bags-for-women,under-999,under-2500,under-3500,under-4000,under-6000' | split: ',' -%}
+    {%- if h1_collections contains collection.handle %}
     <h1 class="heading heading--collection mb-24" style="text-transform: none;">{{ collection.title | escape }}</h1>
+    {%- endif %}
 
     <div class="grid {% if show_sidebar %}grid--products-and-sidebar{% endif %}">
       <div class="col-12 {% if show_sidebar %}col-sidebar{% endif %}">
