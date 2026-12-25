@@ -3,7 +3,8 @@
   - Shows every product of the chosen collection that has a video in the metafield custom.shop_videos ("Shop videos").
     Products without one are left out. A product with several videos gets one post per video.
   - Only the row nearest the middle of the screen plays, muted. Nothing but covers loads until then.
-  - Tapping a video opens a pop-up. Its details come from sections/shop-video-details.liquid when it is opened.
+  - Tapping a video opens a pop-up with the real product page (templates/product.json) in it. The video takes the place of
+    the main photo. Anything changed on the product page changes in the pop-up too.
   Files: assets/shop-by-video.css, assets/shop-by-video.js, snippets/shop-video-list.liquid, snippets/shop-video-source.liquid
 {%- endcomment -%}
 {{ 'shop-by-video.css' | asset_url | stylesheet_tag }}
@@ -13,7 +14,7 @@
   id="{{ section.id }}"
   class="shop-video color-{{ section.settings.color_scheme }}"
   data-shop-video
-  data-stand-ins="{{ section.settings.stand_ins }}"
+  data-desktop-pop="{{ section.settings.desktop_pop }}"
 >
   <div class="shop-video__intro">
     <h1>{{ section.settings.heading | default: page.title | escape }}</h1>
@@ -41,8 +42,8 @@
               <button type="button" class="shop-video__mute" data-mute aria-label="Unmute video"><span></span></button>
             </div>
             <div class="shop-video__actions">
-              <button type="button" data-like aria-pressed="false" aria-label="Like {{ title }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C5 15.500 2.500 12 2.500 8.400A4.9 4.9 0 0 1 12 6.600a4.9 4.9 0 0 1 9.500 1.800c0 3.600-2.500 7.100-9.500 12.100z"/></svg></button>
-              <button type="button" data-share aria-label="Share {{ title }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M7.500 8L12 3.500 16.500 8M5 12v8.500h14V12"/></svg></button>
+              <button type="button" data-like aria-pressed="false" aria-label="Like {{ title }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6C10.6 4.4 3 2.9 3 7.5c0 3.500 3 4.700 5.400 4.700-2.600.8-3.700 2.800-2.900 5 1 2.700 5.500 2.100 6.500-2.700 1 4.800 5.500 5.400 6.500 2.700.8-2.200-.3-4.200-2.900-5C18 12.200 21 11 21 7.500c0-4.600-7.600-3.100-9 1.100z"/><path d="M12 8.600v6M12 8.600l-1.500-3.400M12 8.600l1.500-3.400"/></svg></button>
+              <button type="button" data-share aria-label="Share {{ title }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.700"/><circle cx="6" cy="12" r="2.700"/><circle cx="18" cy="19" r="2.700"/><path d="M8.400 10.600l7.200-4.200M8.400 13.400l7.200 4.200"/></svg></button>
             </div>
             <div class="shop-video__meta">
               <a href="{{ product.url }}" data-view>
@@ -66,18 +67,19 @@
   {%- endif -%}
 
   <div class="shop-video-pop" data-pop role="dialog" aria-modal="true" aria-label="Product video" hidden>
-    <div class="shop-video-pop__body" data-pop-body>
-      <div class="shop-video-pop__video" data-pop-frame>
-        <img data-pop-cover alt="">
-        <video data-pop-video playsinline loop preload="none"></video>
-        <span class="shop-video-pop__pill shop-video-pop__pos" data-pop-pos></span>
-        <span class="shop-video-pop__pill shop-video-pop__hint" data-pop-hint>Swipe for the next bag</span>
-        <button type="button" class="shop-video-pop__round shop-video-pop__prev" data-pop-prev aria-label="Previous video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button type="button" class="shop-video-pop__round shop-video-pop__next" data-pop-next aria-label="Next video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-        <button type="button" class="shop-video-pop__round shop-video-pop__sound" data-pop-sound></button>
+    <div class="shop-video-pop__panel">
+      <div class="shop-video-pop__body" data-pop-body>
+        <div class="shop-video-pop__video" data-pop-frame>
+          <img data-pop-cover alt="">
+          <video data-pop-video playsinline loop preload="none"></video>
+          <span class="shop-video-pop__pill shop-video-pop__pos" data-pop-pos></span>
+          <span class="shop-video-pop__pill shop-video-pop__hint" data-pop-hint>Swipe for the next bag</span>
+          <button type="button" class="shop-video-pop__round shop-video-pop__prev" data-pop-prev aria-label="Previous video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="shop-video-pop__round shop-video-pop__next" data-pop-next aria-label="Next video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button type="button" class="shop-video-pop__round shop-video-pop__sound" data-pop-sound></button>
+        </div>
+        <div class="shop-video-pop__product" data-pop-product></div>
       </div>
-      <div class="shop-video-pop__info" data-pop-info aria-live="polite"></div>
-      <div class="shop-video-pop__bar" data-pop-bar></div>
       <button type="button" class="shop-video-pop__round shop-video-pop__close" data-pop-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
     </div>
   </div>
@@ -104,6 +106,7 @@
     { "type": "text", "id": "text", "label": "Text (computers only)", "default": "See every bag in motion, then make it yours." },
     { "type": "collection", "id": "collection", "label": "Collection", "info": "Products in this collection that have a Shop video are shown, in the collection's order." },
     { "type": "checkbox", "id": "add_to_cart", "label": "Add to cart button on each post", "default": false },
+    { "type": "checkbox", "id": "desktop_pop", "label": "Open the pop-up on computers too", "default": true, "info": "When off, a video opens the product page on computers. Phones always get the pop-up." },
     { "type": "checkbox", "id": "stand_ins", "label": "Show stand-in videos", "default": false, "info": "For reviewing on staging only. Never shows on the live theme." },
     { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "default" }
   ],

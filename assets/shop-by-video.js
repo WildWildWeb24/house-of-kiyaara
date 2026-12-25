@@ -115,7 +115,10 @@
     const post = e.target.closest('[data-post]');
     if (!post) return;
     const info = { title: post.dataset.title, id: post.dataset.id };
-    if (e.target.closest('[data-sv-open]')) openPop(posts.indexOf(post));
+    if (e.target.closest('[data-sv-open]')) {
+      if (isDesktop() && root.dataset.desktopPop === 'false') { track('shop_video_view_product', info); location.href = post.dataset.url; }
+      else openPop(posts.indexOf(post));
+    }
     else if (e.target.closest('[data-mute]')) { feedSound = quiet(post); soundPost = post; paintSound(); choose(); }
     else if (e.target.closest('[data-share]')) share(post);
     else if (e.target.closest('[data-view]')) track('shop_video_view_product', info);
@@ -130,7 +133,7 @@
 
   /* ---------- Pop-up ---------- */
   const big = el('video');
-  const details = new Map();
+  const pages = new Map();
   let index = 0;          // place in the feed
   let current = {};       // product shown now (can be another colour)
   let scrollTop = 0;
@@ -138,19 +141,63 @@
   let wantSound = true;
   let request = 0;
 
+  /* The product page itself, fetched when a video is opened. Its sections are placed in the pop-up as they are. */
   const load = (url) => {
     const path = url.split('?')[0];
-    if (!details.has(path)) {
-      details.set(path, fetch(`${path}?section_id=shop-video-details`)
+    if (!pages.has(path)) {
+      pages.set(path, fetch(path)
         .then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
         .then((html) => {
-          const found = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-details]');
-          if (!found) throw new Error('No details');
-          return found;
+          const page = new DOMParser().parseFromString(html, 'text/html');
+          if (!page.querySelector('main .section--main-product')) throw new Error('No product');
+          return page;
         })
-        .catch((error) => { details.delete(path); throw error; }));
+        .catch((error) => { pages.delete(path); throw error; }));
     }
-    return details.get(path);
+    return pages.get(path);
+  };
+
+  const path = (address) => new URL(address, location.origin).pathname;
+  const addStyle = (link) => new Promise((done) => {
+    if ([...document.querySelectorAll('link[rel=stylesheet]')].some((l) => path(l.href) === path(link.getAttribute('href')))) return done();
+    const copy = document.createElement('link');
+    copy.rel = 'stylesheet';
+    copy.href = link.getAttribute('href');
+    copy.onload = copy.onerror = done;
+    document.head.append(copy);
+    setTimeout(done, 2000);
+  });
+
+  // Scripts in fetched HTML do not run by themselves. Each one is run once per page view.
+  const ran = new Set([...document.scripts].map((s) => (s.src ? path(s.src) : s.textContent.trim())));
+  const runScript = (script) => {
+    if (script.type && !/javascript|module/.test(script.type)) return; // data, not code
+    const src = script.getAttribute('src');
+    const key = src ? path(src) : script.textContent.trim();
+    if (!key || ran.has(key) || key.includes('Woolman_Product_History')) return; // the last one reads the page address
+    ran.add(key);
+    const copy = document.createElement('script');
+    [...script.attributes].forEach((a) => copy.setAttribute(a.name, a.value));
+    copy.textContent = script.textContent;
+    document.head.append(copy);
+  };
+
+  const mount = async (page) => {
+    const sections = [...page.querySelectorAll('main > .shopify-section')].filter((s) => !s.matches('.section--product-recommendations'));
+    await Promise.all([...page.querySelectorAll('head link[rel=stylesheet][href*="/assets/template-product"], head link[rel=stylesheet][href*="/assets/component-product"]'),
+      ...sections.flatMap((s) => [...s.querySelectorAll('link[rel=stylesheet]')])].map(addStyle));
+    return () => {
+      const copies = sections.map((s) => document.importNode(s, true));
+      copies.forEach((s) => {
+        s.classList.add('section-anim-in', 'section-in-view');
+        s.querySelectorAll('.product-actions-bar, .media-area, link[rel=stylesheet], script:not([type*=json])').forEach((n) => n.remove());
+        s.querySelectorAll('h1').forEach((h) => { h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '2'); });
+      });
+      el('product').replaceChildren(...copies);
+      sections.forEach((s) => s.querySelectorAll('script').forEach(runScript));
+      page.querySelectorAll('script[src*="portable-wallets"]').forEach(runScript); // Buy it now
+      if (typeof LazyVideoPosters !== 'undefined') { new LazyVideoPosters(); new AutoplayVideosObserver(); }
+    };
   };
 
   const paintPopSound = () => {
@@ -179,21 +226,33 @@
 
   const fill = async (url, colour) => {
     const id = ++request;
+    const box = el('product');
     el('body').scrollTop = 0;
-    el('info').scrollTop = 0;
-    if (!colour) { el('info').replaceChildren(); el('bar').replaceChildren(); }
+    if (colour) box.classList.add('is-loading');
+    else {
+      const wait = document.createElement('div');
+      wait.className = 'shop-video-pop__wait';
+      wait.append(Object.assign(document.createElement('strong'), { textContent: current.title }));
+      box.replaceChildren(wait);
+    }
     try {
-      const found = await load(url);
+      const page = await load(url);
+      const place = await mount(page);
       if (id !== request || !popOpen) return;
       if (colour) {
-        current = { title: found.dataset.title, id: found.querySelector('quick-add')?.dataset.productId };
-        setVideo(found.dataset.video, found.dataset.cover);
+        // Another colour: its own video if it has one on this page, else its main photo
+        const post = posts.find((x) => path(x.dataset.url) === path(url));
+        const photo = page.querySelector('.media-area img');
+        current = { title: page.querySelector('main h1')?.textContent.trim(), id: page.querySelector('product-buy-bar')?.dataset.product };
+        pop.setAttribute('aria-label', current.title);
+        setVideo(post?.dataset.video || '', post?.dataset.cover || photo?.getAttribute('src') || '');
       }
-      el('info').replaceChildren(...document.importNode(found.querySelector('[data-part=info]'), true).childNodes);
-      el('bar').replaceChildren(document.importNode(found.querySelector('[data-part=bar]'), true));
-      if (colour) pop.querySelector('[data-colour][aria-current=true]')?.focus({ preventScroll: true }); // the tapped button was replaced
+      place();
+      if (colour) el('close').focus({ preventScroll: true });
     } catch (error) {
-      if (id === request) location.href = url; // details could not load: go to the product page instead
+      if (id === request) location.href = url; // could not load: open the product page instead
+    } finally {
+      if (id === request) box.classList.remove('is-loading');
     }
   };
 
@@ -242,11 +301,25 @@
     else if (e.target.closest('[data-pop-prev]')) move(-1);
     else if (e.target.closest('[data-pop-next]')) move(1);
     else if (e.target.closest('[data-pop-sound]')) { big.muted = !big.muted; wantSound = !big.muted; paintPopSound(); }
-    else if (e.target.closest('[data-view]')) track('shop_video_view_product', current);
-    else if (e.target.closest('[data-add]')) track('shop_video_add_to_cart', current);
-    const colour = e.target.closest('[data-colour]');
-    if (colour && colour.getAttribute('aria-current') !== 'true') fill(colour.dataset.colour, true);
+    const colour = e.target.closest('.the-siblings a');
+    if (colour) {
+      e.preventDefault();
+      if (!colour.classList.contains('current-product')) fill(colour.getAttribute('href'), true);
+      return;
+    }
+    // The theme connects its drawer and gallery buttons at page load, so the ones placed here are connected now
+    const theme = window.Woolman?.ModalsAndDrawers;
+    const opens = e.target.closest('button[data-open]');
+    const closes = e.target.closest('[data-close], [data-overlay]');
+    if (theme && opens) {
+      const [target, slide] = opens.dataset.open.split('?slide=');
+      theme.showModalOrDrawer(target.split('?')[0], parseInt(slide, 10), opens.dataset.open.split('?scroll=')[1]);
+    } else if (theme && closes) theme.closeModalOrDrawerOrDrawerFromEvent({ preventDefault() {}, currentTarget: closes });
   });
+  pop.addEventListener('submit', (e) => {
+    if (e.target.closest('product-form')) track('shop_video_add_to_cart', current);
+  });
+  const themeLayer = () => pop.querySelector('.drawer.is-open, .modal.is-open');
 
   let x = 0;
   let y = 0;
@@ -284,9 +357,10 @@
   }
 
   pop.addEventListener('keydown', (e) => {
+    if (themeLayer()) return; // the theme handles keys in its own drawers
     if (e.key === 'Escape') { e.stopPropagation(); closePop(); }
-    if (e.key === 'ArrowRight' && !e.target.closest('.shop-video-pop__gallery')) move(1);
-    if (e.key === 'ArrowLeft' && !e.target.closest('.shop-video-pop__gallery')) move(-1);
+    if (e.key === 'ArrowRight' && !e.target.closest('input, .gridy-slider')) move(1);
+    if (e.key === 'ArrowLeft' && !e.target.closest('input, .gridy-slider')) move(-1);
     if (e.key !== 'Tab') return;
     const items = [...pop.querySelectorAll('button:not(:disabled), a[href], [tabindex="0"]')].filter((b) => b.getClientRects().length);
     const [first, last] = [items[0], items[items.length - 1]];
