@@ -66,7 +66,7 @@
 .shop-video-pop__buy span{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shop-video-pop__buy strong{font-weight:500}
 
-.shop-video-share{border:0;width:100%;max-width:470px;margin:auto auto 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));background:#fff;color:#000}
+.shop-video-share{position:fixed;inset:0;height:fit-content;border:0;width:100%;max-width:470px;margin:auto auto 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));background:#fff;color:#000}
 .shop-video-share::backdrop{background:rgba(0,0,0,.45)}
 .shop-video-share__head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .shop-video-share__head p{margin:0;font-size:18px}
