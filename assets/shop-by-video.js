@@ -21,7 +21,7 @@
 
   /* ---------- Feed: the row nearest the middle of the screen plays ---------- */
   const video = (post) => post.querySelector('video');
-  const play = (post) => post.querySelector('[data-open]');
+  const play = (post) => post.querySelector('[data-sv-open]');
   const visible = new Set();
   let feedSound = false;
   let soundPost = null; // on computers three videos play together, so only this one has sound
@@ -115,7 +115,7 @@
     const post = e.target.closest('[data-post]');
     if (!post) return;
     const info = { title: post.dataset.title, id: post.dataset.id };
-    if (e.target.closest('[data-open]')) openPop(posts.indexOf(post));
+    if (e.target.closest('[data-sv-open]')) openPop(posts.indexOf(post));
     else if (e.target.closest('[data-mute]')) { feedSound = quiet(post); soundPost = post; paintSound(); choose(); }
     else if (e.target.closest('[data-share]')) share(post);
     else if (e.target.closest('[data-view]')) track('shop_video_view_product', info);
@@ -267,8 +267,21 @@
     paintPopSound();
   }, { root: el('body'), threshold: [0, 0.4, 1] }).observe(frame);
 
-  // The cart drawer opens above the pop-up; the video waits behind it
-  document.addEventListener('ajaxProduct:added', () => { if (popOpen) big.muted = true, wantSound = false, paintPopSound(); });
+  // The cart drawer lives inside the site header, so the pop-up steps behind it while the cart is open
+  const drawer = document.getElementById('drawer-cart');
+  if (drawer) {
+    new MutationObserver(() => {
+      const open = drawer.classList.contains('is-open');
+      if (open === pop.classList.contains('is-behind')) return;
+      pop.classList.toggle('is-behind', open);
+      if (!popOpen) return;
+      if (open) big.pause();
+      else {
+        if (current.video) big.play().catch(() => {});
+        el('close').focus({ preventScroll: true });
+      }
+    }).observe(drawer, { attributes: true, attributeFilter: ['class'] });
+  }
 
   pop.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.stopPropagation(); closePop(); }
