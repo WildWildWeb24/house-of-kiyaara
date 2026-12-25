@@ -35,7 +35,7 @@
           <article class="shop-video__post" data-post data-url="{{ product.url }}" data-title="{{ title }}" data-video="{{ parts[0] }}" data-cover="{{ parts[1] }}" data-id="{{ product.id }}">
             <div class="shop-video__frame">
               <button type="button" class="shop-video__play" data-sv-open aria-label="Open {{ title }}">
-                <img src="{{ parts[1] }}" width="750" height="938" alt="" {% if count <= 3 %}{% if count == 1 %}fetchpriority="high"{% endif %}{% else %}loading="lazy"{% endif %}>
+                <img src="{{ parts[1] }}" width="750" height="1333" alt="" {% if count <= 3 %}{% if count == 1 %}fetchpriority="high"{% endif %}{% else %}loading="lazy"{% endif %}>
                 <video muted playsinline loop preload="none" tabindex="-1" aria-hidden="true"></video>
                 <span class="shop-video__tri"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></span>
               </button>

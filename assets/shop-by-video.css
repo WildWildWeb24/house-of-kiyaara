@@ -8,7 +8,7 @@
 .shop-video__empty{text-align:center;padding:40px 16px}
 .shop-video__post{border-bottom:1px solid var(--sv-line);padding-bottom:14px;margin-bottom:14px;min-width:0}
 .shop-video__frame{position:relative}
-.shop-video__play{position:relative;display:block;width:100%;aspect-ratio:4/5;padding:0;border:0;background:var(--sv-sand);overflow:hidden}
+.shop-video__play{position:relative;display:block;width:100%;aspect-ratio:9/16;padding:0;border:0;background:var(--sv-sand);overflow:hidden}
 .shop-video__play img,.shop-video__play video,.shop-video-pop__video img,.shop-video-pop__video video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
 .shop-video__play video{opacity:0;transition:opacity .25s}
 .shop-video__play.is-on video{opacity:1}
@@ -35,18 +35,18 @@
 .shop-video-pop__panel{position:relative;height:100%;background:var(--color-background,#fff);color:var(--color-foreground,#000);transform:translateZ(0);overflow:hidden}
 .shop-video-pop__body{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
 .shop-video-pop__body::-webkit-scrollbar{display:none}
-.shop-video-pop__video{position:relative;aspect-ratio:4/5;max-height:72vh;width:100%;background:#17130f;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.shop-video-pop__video{position:relative;aspect-ratio:9/16;width:100%;background:#17130f;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .shop-video-pop__video video{opacity:0;transition:opacity .2s}
 .shop-video-pop__video.is-on video{opacity:1}
 .shop-video-pop__round{position:absolute;z-index:3;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center}
 .shop-video-pop__round svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
 .shop-video-pop__close{z-index:5;top:calc(14px + env(safe-area-inset-top));right:14px}
-.shop-video-pop__sound{right:14px;bottom:14px}
+.shop-video-pop__sound{top:calc(14px + env(safe-area-inset-top));right:66px}
 .shop-video-pop__prev{left:12px;top:50%;margin-top:-22px}
 .shop-video-pop__next{right:12px;top:50%;margin-top:-22px}
 .shop-video-pop__pill{position:absolute;z-index:3;left:14px;height:44px;line-height:44px;padding:0 14px;border-radius:22px;background:rgba(0,0,0,.45);color:#fff;font-size:14px;pointer-events:none}
 .shop-video-pop__pos{top:calc(14px + env(safe-area-inset-top))}
-.shop-video-pop__hint{bottom:14px;transition:opacity .4s}
+.shop-video-pop__hint{top:calc(66px + env(safe-area-inset-top));transition:opacity .4s}
 .shop-video-pop__hint.is-off{opacity:0}
 .shop-video-pop__product{min-height:60vh;padding-bottom:var(--product-buy-bar-height,90px)}
 .shop-video-pop__product.is-loading{opacity:.35}
