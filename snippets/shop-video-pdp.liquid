@@ -26,8 +26,8 @@
     .from-shop-video.sticky-header-show .media-area .hotspot-container:has(.shop-video-pdp){top:calc(var(--sv-head,91px) + 16px)}
     .from-shop-video.sticky-header-hide .media-area .hotspot-container:has(.shop-video-pdp){top:16px}
   }
-  /* Side by side with the details: left edge, 24vw and 350px keep the video clear of the add to cart bar */
-  @media(min-width:1024px){.shop-video-pdp{width:min(100%,24vw,350px,calc((100vh - var(--sv-head,91px) - 32px)*.5625));margin-inline:0 auto}}
+  /* Side by side with the details: the video is centred in its column, so the add to cart bar moves under the details */
+  @media(min-width:1024px){.from-shop-video .product-buy-bar .the-buy-bar{grid-column:7 / -1!important;margin-inline:0!important}}
 </style>
 <script>
   (function () {
