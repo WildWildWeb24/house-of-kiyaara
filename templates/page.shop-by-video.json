@@ -6,7 +6,7 @@
         "heading": "Shop by video",
         "text": "See every bag in motion, then make it yours.",
         "collection": "all-bags",
-        "add_to_cart": false,
+        "add_to_cart": true,
         "stand_ins": true,
         "color_scheme": "default"
       }

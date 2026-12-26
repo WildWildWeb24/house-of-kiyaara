@@ -177,6 +177,8 @@ if (customElements.get('quick-add') === undefined) {
           'quantity': 1
         }]
       };
+      // HOK 2026-12-26: hidden note on the bag saying where it was added (Shop by video)
+      if (this.dataset.source) formData.items[0].properties = { _source: this.dataset.source };
 
       this.button.setAttribute('disabled', true);
       this.button.classList.add('loading');
