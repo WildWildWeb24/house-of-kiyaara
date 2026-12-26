@@ -26,8 +26,8 @@
     .from-shop-video.sticky-header-show .media-area .hotspot-container:has(.shop-video-pdp){top:calc(var(--sv-head,91px) + 16px)}
     .from-shop-video.sticky-header-hide .media-area .hotspot-container:has(.shop-video-pdp){top:16px}
   }
-  /* Side by side with the details: left edge and 24vw keep the video clear of the add to cart bar */
-  @media(min-width:1024px){.shop-video-pdp{width:min(100%,24vw,calc((100vh - var(--sv-head,91px) - 32px)*.5625));margin-inline:0 auto}}
+  /* Side by side with the details: left edge, 24vw and 350px keep the video clear of the add to cart bar */
+  @media(min-width:1024px){.shop-video-pdp{width:min(100%,24vw,350px,calc((100vh - var(--sv-head,91px) - 32px)*.5625));margin-inline:0 auto}}
 </style>
 <script>
   (function () {
