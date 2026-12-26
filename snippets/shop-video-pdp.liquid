@@ -19,7 +19,15 @@
   .from-shop-video .product-actions-bar{align-items:center}
   .from-shop-video .product-actions-bar nav[aria-label=breadcrumb],.from-shop-video .product-actions-bar .breadcrumb{display:none}
   .from-shop-video .hotspot-container:has(.shop-video-pdp){background:none}
-  @media(min-width:768px){.shop-video-pdp{width:min(100%,calc((100vh - 150px)*.5625))}}
+  /* --sv-head: height of the menu row, the only part of the header that stays after scrolling (set in the script below) */
+  @media(min-width:768px){
+    .shop-video-pdp{width:min(100%,calc((100vh - var(--sv-head,91px) - 32px)*.5625))}
+    .from-shop-video .media-area .hotspot-container:has(.shop-video-pdp){transition:top .3s ease}
+    .from-shop-video.sticky-header-show .media-area .hotspot-container:has(.shop-video-pdp){top:calc(var(--sv-head,91px) + 16px)}
+    .from-shop-video.sticky-header-hide .media-area .hotspot-container:has(.shop-video-pdp){top:16px}
+  }
+  /* Side by side with the details: left edge and 24vw keep the video clear of the add to cart bar */
+  @media(min-width:1024px){.shop-video-pdp{width:min(100%,24vw,calc((100vh - var(--sv-head,91px) - 32px)*.5625));margin-inline:0 auto}}
 </style>
 <script>
   (function () {
@@ -27,6 +35,11 @@
     if (query.get('from') !== 'shop-by-video') return;
     var store = { get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
     document.documentElement.classList.add('from-shop-video');
+
+    var head = document.querySelector('#MainHeader .header-content');
+    var measure = function () { if (head) document.documentElement.style.setProperty('--sv-head', head.offsetHeight + 'px'); };
+    measure();
+    window.addEventListener('resize', measure);
 
     // The video, before the photo is painted
     var box = document.querySelector('#big-image-{{ section_id }} .hotspot-container');
