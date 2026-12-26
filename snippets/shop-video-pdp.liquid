@@ -71,13 +71,16 @@
     if (bar) bar.prepend(back); else if (box) box.before(back);
 
     document.addEventListener('DOMContentLoaded', function () {
+      var variants = {{ product.variants | map: 'id' | json }};
       document.querySelectorAll('.the-siblings a[href*="/products/"]').forEach(function (a) {
         var to = new URL(a.href);
         to.searchParams.set('from', 'shop-by-video');
         a.href = to.pathname + to.search;
       });
       document.querySelectorAll('form[data-type="add-to-cart-form"]').forEach(function (form) {
-        if (!form.closest('.section--main-product')) return;
+        // only this bag's own buttons, not the ones under More Like This
+        var id = form.querySelector('[name="id"]');
+        if (!id || variants.indexOf(Number(id.value)) < 0) return;
         var note = document.createElement('input');
         note.type = 'hidden';
         note.name = 'properties[_source]';
