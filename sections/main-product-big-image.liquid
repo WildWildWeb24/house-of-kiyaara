@@ -390,6 +390,7 @@
           {%- endfor -%}
         </div>
       </div>
+      {%- render 'shop-video-pdp', section_id: section.id -%}
       {% if show_actions %}
         {{ product_action_buttons | replace_first: 'product-action-buttons flex horizontal sm-down-hide', 'product-action-buttons --mobile flex horizontal sm-hide p-page' }}
       {% endif %}

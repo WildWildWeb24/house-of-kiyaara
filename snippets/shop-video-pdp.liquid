@@ -1,0 +1,93 @@
+{%- comment -%}
+  HOK 2026-12-26: product page opened from Shop by video (address ends in ?from=shop-by-video).
+  Rendered on every product page, but does nothing unless that label is in the address. Then it:
+  - puts the bag's Shop video in place of the main photo (a bag without one keeps its photo)
+  - shows "Back to videos" in place of the breadcrumb
+  - keeps the label when another colour is chosen
+  - adds the hidden note _source = "Shop by video" to the bag when it is added to the cart or bought now
+  - section_id: {String} id of the product section (required)
+{%- endcomment -%}
+<script type="application/json" id="ShopVideoData">{%- capture videos -%}{%- render 'shop-video-list', product: product, stand_ins: true -%}{%- endcapture -%}{{ videos | strip | json }}</script>
+<style>
+  .shop-video-pdp{position:relative;width:100%;aspect-ratio:9/16;margin-inline:auto;overflow:hidden;background:#f4efe6}
+  .shop-video-pdp video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .shop-video-pdp button{position:absolute;right:6px;bottom:6px;width:48px;height:48px;padding:0;border:0;background:none;color:#fff;display:grid;place-items:center;cursor:pointer}
+  .shop-video-pdp span{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center}
+  .shop-video-pdp svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
+  .shop-video-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:inherit;text-decoration:none}
+  .shop-video-back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+  .from-shop-video .product-actions-bar{align-items:center}
+  .from-shop-video .product-actions-bar nav[aria-label=breadcrumb],.from-shop-video .product-actions-bar .breadcrumb{display:none}
+  .from-shop-video .hotspot-container:has(.shop-video-pdp){background:none}
+  @media(min-width:768px){.shop-video-pdp{width:min(100%,calc((100vh - 150px)*.5625))}}
+</style>
+<script>
+  (function () {
+    var query = new URLSearchParams(location.search);
+    if (query.get('from') !== 'shop-by-video') return;
+    var store = { get: function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+    document.documentElement.classList.add('from-shop-video');
+
+    // The video, before the photo is painted
+    var box = document.querySelector('#big-image-{{ section_id }} .hotspot-container');
+    var videos = JSON.parse(document.getElementById('ShopVideoData').textContent).split('~').filter(function (v) { return v.trim(); });
+    var chosen = videos[(parseInt(query.get('video'), 10) || 1) - 1] || videos[0];
+    if (box && chosen) {
+      var parts = chosen.trim().split('|');
+      var frame = document.createElement('div');
+      frame.className = 'shop-video-pdp';
+      var video = document.createElement('video');
+      video.muted = true;
+      ['muted', 'playsinline', 'loop'].forEach(function (a) { video.setAttribute(a, ''); });
+      // autoplay: the theme's own observer (global.js) pauses it off screen and plays it on screen
+      video.setAttribute(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'controls' : 'autoplay', '');
+      video.poster = parts[1];
+      video.src = parts[0];
+      video.setAttribute('aria-label', {{ product.title | json }} + ' video');
+      var sound = document.createElement('button');
+      sound.type = 'button';
+      var paint = function () {
+        sound.setAttribute('aria-label', video.muted ? 'Turn sound on' : 'Turn sound off');
+        sound.innerHTML = '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="' + (video.muted ? 'M17 9l5 6M22 9l-5 6' : 'M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12') + '"/></svg></span>';
+      };
+      sound.addEventListener('click', function () { video.muted = !video.muted; if (video.paused) video.play(); paint(); });
+      paint();
+      frame.append(video, sound);
+      box.replaceChildren(frame);
+    }
+
+    // Back to videos: to the same place in the feed
+    var feed = store.get('hokShopVideoPage') || '/pages/shop-by-video';
+    var back = document.createElement('a');
+    back.className = 'shop-video-back';
+    back.href = feed;
+    back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back to videos';
+    back.addEventListener('click', function (e) {
+      var direct = false;
+      try { direct = new URL(document.referrer).pathname === new URL(feed, location.origin).pathname; } catch (err) {}
+      if (direct && history.length > 1) { e.preventDefault(); history.back(); } else store.set('hokShopVideoReturn', '1');
+    });
+    var bar = document.querySelector('.product-actions-bar');
+    if (bar) bar.prepend(back); else if (box) box.before(back);
+
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('.the-siblings a[href*="/products/"]').forEach(function (a) {
+        var to = new URL(a.href);
+        to.searchParams.set('from', 'shop-by-video');
+        a.href = to.pathname + to.search;
+      });
+      document.querySelectorAll('form[data-type="add-to-cart-form"]').forEach(function (form) {
+        if (!form.closest('.section--main-product')) return;
+        var note = document.createElement('input');
+        note.type = 'hidden';
+        note.name = 'properties[_source]';
+        note.value = 'Shop by video';
+        form.append(note);
+        form.addEventListener('submit', function () {
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({ event: 'shop_video_add_to_cart', video_product: {{ product.title | json }}, video_product_id: '{{ product.id }}' });
+        });
+      });
+    });
+  })();
+</script>

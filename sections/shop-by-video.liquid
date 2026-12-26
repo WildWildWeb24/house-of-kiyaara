@@ -3,8 +3,8 @@
   - Shows every product of the chosen collection that has a video in the metafield custom.shop_videos ("Shop videos").
     Products without one are left out. A product with several videos gets one post per video.
   - Only the row nearest the middle of the screen plays, muted. Nothing but covers loads until then.
-  - Tapping a video opens a pop-up with the real product page (templates/product.json) in it. The video takes the place of
-    the main photo. Anything changed on the product page changes in the pop-up too.
+  - Tapping a video opens the real product page with ?from=shop-by-video in the address. snippets/shop-video-pdp.liquid then
+    shows the video in place of the main photo there. (An earlier version used a pop-up: commit eda37be.)
   Files: assets/shop-by-video.css, assets/shop-by-video.js, snippets/shop-video-list.liquid, snippets/shop-video-source.liquid
 {%- endcomment -%}
 {{ 'shop-by-video.css' | asset_url | stylesheet_tag }}
@@ -14,7 +14,6 @@
   id="{{ section.id }}"
   class="shop-video color-{{ section.settings.color_scheme }}"
   data-shop-video
-  data-desktop-pop="{{ section.settings.desktop_pop }}"
 >
   <div class="shop-video__intro">
     <h1>{{ section.settings.heading | default: page.title | escape }}</h1>
@@ -31,14 +30,18 @@
             assign parts = item | strip | split: '|'
             assign count = count | plus: 1
             assign title = product.title | escape
+            assign link = product.url | append: '?from=shop-by-video'
+            if forloop.index > 1
+              assign link = link | append: '&video=' | append: forloop.index
+            endif
           -%}
           <article class="shop-video__post" data-post data-url="{{ product.url }}" data-title="{{ title }}" data-video="{{ parts[0] }}" data-cover="{{ parts[1] }}" data-id="{{ product.id }}">
             <div class="shop-video__frame">
-              <button type="button" class="shop-video__play" data-sv-open aria-label="Open {{ title }}">
+              <a class="shop-video__play" href="{{ link }}" data-sv-open aria-label="Open {{ title }}">
                 <img src="{{ parts[1] }}" width="750" height="1333" alt="" {% if count <= 3 %}{% if count == 1 %}fetchpriority="high"{% endif %}{% else %}loading="lazy"{% endif %}>
                 <video muted playsinline loop preload="none" tabindex="-1" aria-hidden="true"></video>
                 <span class="shop-video__tri"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></span>
-              </button>
+              </a>
               <button type="button" class="shop-video__mute" data-mute aria-label="Unmute video"><span></span></button>
             </div>
             <div class="shop-video__actions">
@@ -46,7 +49,7 @@
               <button type="button" data-share aria-label="Share {{ title }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.700"/><circle cx="6" cy="12" r="2.700"/><circle cx="18" cy="19" r="2.700"/><path d="M8.400 10.600l7.200-4.200M8.400 13.400l7.200 4.200"/></svg></button>
             </div>
             <div class="shop-video__meta">
-              <a href="{{ product.url }}" data-view>
+              <a href="{{ link }}" data-view>
                 <span class="shop-video__name">{{ product.title }}</span>
                 {%- render 'price', product: product, show_discount: true -%}
               </a>
@@ -65,24 +68,6 @@
   {%- if count == 0 -%}
     <p class="shop-video__empty">New videos are on their way. <a href="{{ routes.all_products_collection_url | replace: '/all', '/all-bags' }}">See all bags</a></p>
   {%- endif -%}
-
-  <div class="shop-video-pop" data-pop role="dialog" aria-modal="true" aria-label="Product video" hidden>
-    <div class="shop-video-pop__panel">
-      <div class="shop-video-pop__body" data-pop-body>
-        <div class="shop-video-pop__video" data-pop-frame>
-          <img data-pop-cover alt="">
-          <video data-pop-video playsinline loop preload="none"></video>
-          <span class="shop-video-pop__pill shop-video-pop__pos" data-pop-pos></span>
-          <span class="shop-video-pop__pill shop-video-pop__hint" data-pop-hint>Swipe for the next bag</span>
-          <button type="button" class="shop-video-pop__round shop-video-pop__prev" data-pop-prev aria-label="Previous video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <button type="button" class="shop-video-pop__round shop-video-pop__next" data-pop-next aria-label="Next video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-          <button type="button" class="shop-video-pop__round shop-video-pop__sound" data-pop-sound></button>
-        </div>
-        <div class="shop-video-pop__product" data-pop-product></div>
-      </div>
-      <button type="button" class="shop-video-pop__round shop-video-pop__close" data-pop-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-    </div>
-  </div>
 
   <dialog class="shop-video-share" data-share-box aria-label="Share">
     <div class="shop-video-share__head"><p data-share-title></p><button type="button" data-share-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
@@ -106,7 +91,6 @@
     { "type": "text", "id": "text", "label": "Text (computers only)", "default": "See every bag in motion, then make it yours." },
     { "type": "collection", "id": "collection", "label": "Collection", "info": "Products in this collection that have a Shop video are shown, in the collection's order." },
     { "type": "checkbox", "id": "add_to_cart", "label": "Add to cart button on each post", "default": false },
-    { "type": "checkbox", "id": "desktop_pop", "label": "Open the pop-up on computers too", "default": true, "info": "When off, a video opens the product page on computers. Phones always get the pop-up." },
     { "type": "checkbox", "id": "stand_ins", "label": "Show stand-in videos", "default": false, "info": "For reviewing on staging only. Never shows on the live theme." },
     { "type": "color_scheme", "id": "color_scheme", "label": "Colour scheme", "default": "default" }
   ],
