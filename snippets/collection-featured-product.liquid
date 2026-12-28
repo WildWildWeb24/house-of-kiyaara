@@ -1,0 +1,103 @@
+{%- comment -%}
+  Featured product on the collection page.
+  A link like /collections/vegan-leather-handbags?featured=<product-handle>
+  shows that product first. Used by Meta ad cards so a shopper who taps a bag
+  lands on its collection with that bag at the front.
+  Only on page 1, with no filter or sort applied. Does nothing if the handle is
+  missing, invalid or the product isn't available.
+{%- endcomment -%}
+<script>
+  (function () {
+    var grid = document.getElementById('product-grid-ajax');
+    if (!grid) return;
+
+    var params = new URLSearchParams(window.location.search);
+    var handle = (params.get('featured') || '').trim().toLowerCase();
+    if (!/^[a-z0-9][a-z0-9-]{0,254}$/.test(handle)) return;
+
+    var keys = Array.from(params.keys());
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (k.indexOf('filter.') === 0 || k === 'sort_by' || k === 'q') return;
+      if (k === 'page' && params.get('page') !== '1') return;
+    }
+
+    var productPath = '/products/' + handle;
+
+    function linksToProduct(a) {
+      try {
+        var url = new URL(a.getAttribute('href'), window.location.origin);
+        var path = url.pathname.replace(/\/$/, '');
+        return path.endsWith(productPath);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function holdsProduct(el) {
+      if (!el || el.nodeType !== 1 || !el.querySelectorAll) return false;
+      var links = el.querySelectorAll('a[href*="/products/"]');
+      for (var j = 0; j < links.length; j++) {
+        if (linksToProduct(links[j])) return true;
+      }
+      return false;
+    }
+
+    function firstProductCard() {
+      var kids = grid.children;
+      for (var j = 0; j < kids.length; j++) {
+        if (kids[j].classList && kids[j].classList.contains('card--product')) return kids[j];
+      }
+      return grid.firstElementChild;
+    }
+
+    function feature(card) {
+      card.setAttribute('data-featured-product', handle);
+      var first = firstProductCard();
+      if (first !== card) grid.insertBefore(card, first);
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: 'featured_product_shown', featured_handle: handle });
+    }
+
+    // 1. The product is already on this page: move its card to the front.
+    var kids = grid.children;
+    for (var n = 0; n < kids.length; n++) {
+      if (holdsProduct(kids[n])) {
+        feature(kids[n]);
+        watchForDuplicates();
+        return;
+      }
+    }
+
+    // 2. Not on this page: fetch its card and put it first.
+    var root = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
+    fetch(root + 'products/' + handle + '?view=ajax-card', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (html) {
+        if (!html) return;
+        var holder = document.createElement('div');
+        holder.innerHTML = html.trim();
+        var card = holder.firstElementChild;
+        if (!card || !card.classList.contains('card--product')) return;
+        feature(card);
+        watchForDuplicates();
+      })
+      .catch(function () {});
+
+    // "Load more" / infinite scroll can add the same product again further down: hide that copy.
+    // A filter or sort replaces the whole grid (the featured card goes with it), so nothing is removed then.
+    function watchForDuplicates() {
+      new MutationObserver(function (mutations) {
+        var featured = grid.querySelector('[data-featured-product]');
+        if (!featured) return;
+        mutations.forEach(function (m) {
+          m.addedNodes.forEach(function (node) {
+            if (node !== featured && node.nodeType === 1 && !node.hasAttribute('data-featured-product') && holdsProduct(node)) {
+              node.remove();
+            }
+          });
+        });
+      }).observe(grid, { childList: true });
+    }
+  })();
+</script>
