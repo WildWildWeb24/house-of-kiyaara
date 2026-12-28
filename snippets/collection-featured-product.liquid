@@ -4,7 +4,7 @@
   shows that product first. Used by Meta ad cards so a shopper who taps a bag
   lands on its collection with that bag at the front.
   Only on page 1, with no filter or sort applied. Does nothing if the handle is
-  missing, invalid or the product isn't available.
+  missing or invalid, the product isn't available, or it isn't in this collection.
 {%- endcomment -%}
 <script>
   (function () {
@@ -69,10 +69,18 @@
       }
     }
 
-    // 2. Not on this page: fetch its card and put it first.
+    // 2. Not on this page: only if it belongs to this collection, fetch its card and put it first.
     var root = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
-    fetch(root + 'products/' + handle + '?view=ajax-card', { credentials: 'same-origin' })
-      .then(function (r) { return r.ok ? r.text() : ''; })
+    var collectionHandle = {{ collection.handle | json }};
+    if (!collectionHandle) return;
+    fetch(root + 'collections/' + collectionHandle + '/products.json?limit=250', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : { products: [] }; })
+      .then(function (data) {
+        var inCollection = (data.products || []).some(function (p) { return p.handle === handle; });
+        if (!inCollection) return '';
+        return fetch(root + 'products/' + handle + '?view=ajax-card', { credentials: 'same-origin' })
+          .then(function (r) { return r.ok ? r.text() : ''; });
+      })
       .then(function (html) {
         if (!html) return;
         var holder = document.createElement('div');
