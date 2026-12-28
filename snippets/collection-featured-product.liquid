@@ -12,16 +12,41 @@
     if (!grid) return;
 
     var params = new URLSearchParams(window.location.search);
-    var handle = (params.get('featured') || '').trim().toLowerCase();
-    if (!/^[a-z0-9][a-z0-9-]{0,254}$/.test(handle)) return;
+    var collectionHandle = {{ collection.handle | json }};
+    if (!collectionHandle) return;
 
     var keys = Array.from(params.keys());
     for (var i = 0; i < keys.length; i++) {
       var k = keys[i];
       if (k.indexOf('filter.') === 0 || k === 'sort_by' || k === 'q') return;
-      if (k === 'page' && params.get('page') !== '1') return;
+    }
+    var page = parseInt(params.get('page') || '1', 10) || 1;
+    var storeKey = 'hok_featured_' + collectionHandle;
+    var handle = (params.get('featured') || '').trim().toLowerCase();
+    var valid = function (h) { return /^[a-z0-9][a-z0-9-]{0,254}$/.test(h); };
+
+    // Later pages: hide the bag that was moved to the front of page 1 in this visit.
+    if (page > 1) {
+      var remembered = '';
+      try { remembered = sessionStorage.getItem(storeKey) || ''; } catch (e) {}
+      if (!valid(remembered)) return;
+      var hidePath = '/products/' + remembered;
+      Array.from(grid.children).forEach(function (el) {
+        var links = el.querySelectorAll ? el.querySelectorAll('a[href*="/products/"]') : [];
+        for (var j = 0; j < links.length; j++) {
+          try {
+            if (new URL(links[j].getAttribute('href'), window.location.origin).pathname.replace(/\/$/, '').endsWith(hidePath)) { el.remove(); return; }
+          } catch (e) {}
+        }
+      });
+      return;
     }
 
+    // Page 1 without the tag (e.g. back from page 2): keep the bag featured for the rest of this visit.
+    if (!handle) {
+      try { handle = sessionStorage.getItem(storeKey) || ''; } catch (e) {}
+    }
+    if (!valid(handle)) return;
     var productPath = '/products/' + handle;
 
     function linksToProduct(a) {
@@ -52,6 +77,7 @@
     }
 
     function feature(card) {
+      try { sessionStorage.setItem(storeKey, handle); } catch (e) {}
       card.setAttribute('data-featured-product', handle);
       var first = firstProductCard();
       if (first !== card) grid.insertBefore(card, first);
@@ -71,8 +97,6 @@
 
     // 2. Not on this page: only if it belongs to this collection, fetch its card and put it first.
     var root = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
-    var collectionHandle = {{ collection.handle | json }};
-    if (!collectionHandle) return;
     fetch(root + 'collections/' + collectionHandle + '/products.json?limit=250', { credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.json() : { products: [] }; })
       .then(function (data) {
