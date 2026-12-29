@@ -76,6 +76,15 @@
       shopify_attr: header_block.shopify_attributes %}
   {%- endif -%}
 
+  {%- comment -%}
+    HOK 2026-12-29: "Load when scrolled near" (section setting). The row waits inside a <template>, which the browser does
+    not draw, and is placed on the page when the shopper is about 1,000 px away. Always drawn in the theme editor.
+  {%- endcomment -%}
+  {%- assign hok_lazy_row = false -%}
+  {%- if section.settings.load_on_scroll and request.design_mode == false -%}{%- assign hok_lazy_row = true -%}{%- endif -%}
+  {%- if hok_lazy_row %}
+  <div class="hok-lazy-row" data-hok-lazy-row><template>
+  {%- endif %}
   <gridy-slider
     id="slider-{{ section.id }}"
     class="gridy-slider show-overflow-items"
@@ -131,6 +140,23 @@
     -%}
 
   </gridy-slider>
+  {%- if hok_lazy_row %}
+  </template></div>
+  <style>.hok-lazy-row:has(> template){min-height:calc(50vw + 160px)}@media(min-width:768px){.hok-lazy-row:has(> template){min-height:calc(25vw + 170px)}}</style>
+  <script>
+    (function () {
+      var row = document.currentScript.parentNode.querySelector('[data-hok-lazy-row]');
+      var tpl = row && row.querySelector('template');
+      if (!tpl) return;
+      var show = function () { if (tpl.parentNode) { row.appendChild(tpl.content); tpl.remove(); } };
+      if (!('IntersectionObserver' in window)) { show(); return; }
+      var io = new IntersectionObserver(function (e) {
+        if (e.some(function (x) { return x.isIntersecting; })) { io.disconnect(); show(); }
+      }, { rootMargin: '1000px 0px' });
+      io.observe(row);
+    })();
+  </script>
+  {%- endif %}
   {% if view_all and products.size > product_limit %}
     <div class="mt-12 p-page sm-p-0 text-align-center">
       <a class="btn btn--link size--small" href="{{ current_block.settings.collection.url | default: section.settings.collection.url }}">
