@@ -112,3 +112,22 @@ upsell-card .product-form__submit .icon-plus {
   border-radius: 0;
   border-top: 1px solid var(--color-borders);
 }
+
+/* HOK 2026-12-29: the whole "More like this" row opens the product (photo, name, price and the space around them).
+   The name link is stretched over the row; the add button, quantity and variant picker stay on top of it. */
+.upsell-products upsell-card {
+  position: relative;
+}
+.upsell-products upsell-card .card-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.upsell-products upsell-card .card-actions,
+.upsell-products upsell-card quantity-input,
+.upsell-products upsell-card .upsell-variant .select,
+.upsell-products upsell-card .swatches {
+  position: relative;
+  z-index: 2;
+}

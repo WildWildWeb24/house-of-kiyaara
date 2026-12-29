@@ -49,12 +49,18 @@
     display: none;
   }
   .the-buy-bar .price {
-    font-size: 16px;
+    font-size: 12px;
     line-height: 1.3;
     white-space: nowrap;
   }
-  .the-buy-bar .price s {
-    font-size: 13px;
+  /* Price on top, compare-at price below, same size */
+  .the-buy-bar .price--on-sale .price-sale {
+    display: flex;
+    flex-direction: column;
+  }
+  .the-buy-bar .price .price-item {
+    font-size: inherit;
+    margin: 0;
   }
   .the-buy-bar .product-form {
     flex: 1 1 0;
@@ -66,17 +72,6 @@
     white-space: nowrap;
   }
 }
-/* Narrow phones: crossed-out price goes under the price */
-@media only screen and (max-width: 374px) {
-  .the-buy-bar .price-sale {
-    display: flex;
-    flex-direction: column;
-  }
-  .the-buy-bar .price:not(.price--on-sale) .price-sale {
-    display: none;
-  }
-}
-
 @media only screen and (min-width: 768px) {
   .the-buy-bar {
     background: var(--color-background);
