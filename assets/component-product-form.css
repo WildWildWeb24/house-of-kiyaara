@@ -322,6 +322,6 @@ variant-selects .grid {
   line-height: 18px;
   text-align: center;
 }
-.product-form__freebie-line svg {
+.product-form__freebie-icon {
   flex-shrink: 0;
 }

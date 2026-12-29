@@ -102,7 +102,7 @@
         -%}
         {%- if show_freebie_line -%}
           <p class="product-form__freebie-line">
-            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="11" height="11"><path fill="currentColor" d="M12 0c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12-1.2-7.2-4.8-10.8-12-12 7.2-1.2 10.8-4.8 12-12z"/></svg>
+            <span class="product-form__freebie-icon" aria-hidden="true">🎁</span>
             <span>{{ block.settings.freebie_message | escape }}</span>
           </p>
         {%- endif -%}
