@@ -661,7 +661,7 @@
         "video_gfijik": {
           "type": "video",
           "settings": {
-            "video": "shopify://files/videos/Green Clutch.mp4",
+            "video": "shopify://files/videos/green-clutch-clip-compressed.mp4",
             "media_link": "",
             "title": "",
             "button_label": "Button label",
@@ -674,7 +674,7 @@
         "video_y9rWnz": {
           "type": "video",
           "settings": {
-            "video": "shopify://files/videos/Noa mustard.mp4",
+            "video": "shopify://files/videos/noa-mustard-clip-compressed.mp4",
             "media_link": "",
             "title": "",
             "button_label": "Button label",
@@ -687,7 +687,7 @@
         "video_b9Qxhm": {
           "type": "video",
           "settings": {
-            "video": "shopify://files/videos/Ila blue.mp4",
+            "video": "shopify://files/videos/ila-blue-clip-compressed.mp4",
             "media_link": "",
             "title": "",
             "button_label": "Button label",
@@ -713,7 +713,7 @@
         "video_JGkgT6": {
           "type": "video",
           "settings": {
-            "video": "shopify://files/videos/Renata.mp4",
+            "video": "shopify://files/videos/renata-clip-compressed.mp4",
             "media_link": "",
             "title": "",
             "button_label": "Button label",
@@ -726,8 +726,8 @@
         "video_ftwpjt": {
           "type": "video",
           "settings": {
-            "video": "shopify://files/videos/Auralis Blue.mp4",
-            "video_mobile": "shopify://files/videos/Auralis Blue.mp4",
+            "video": "shopify://files/videos/auralis-blue-clip-compressed.mp4",
+            "video_mobile": "shopify://files/videos/auralis-blue-clip-compressed.mp4",
             "media_link": "",
             "title": "",
             "button_label": "Button label",
@@ -740,8 +740,8 @@
         "video_X7PfTP": {
           "type": "video",
           "settings": {
-            "video": "shopify://files/videos/brown bag.mp4",
-            "video_mobile": "shopify://files/videos/brown bag.mp4",
+            "video": "shopify://files/videos/brown-bag-clip-compressed.mp4",
+            "video_mobile": "shopify://files/videos/brown-bag-clip-compressed.mp4",
             "media_link": "",
             "title": "",
             "button_label": "Button label",
@@ -754,8 +754,8 @@
         "video_DE3Uhi": {
           "type": "video",
           "settings": {
-            "video": "shopify://files/videos/forest green handbag.mp4",
-            "video_mobile": "shopify://files/videos/forest green handbag.mp4",
+            "video": "shopify://files/videos/forest-green-handbag-clip-compressed.mp4",
+            "video_mobile": "shopify://files/videos/forest-green-handbag-clip-compressed.mp4",
             "media_link": "",
             "title": "",
             "button_label": "Button label",
@@ -782,8 +782,8 @@
         "video_CCG4fq": {
           "type": "video",
           "settings": {
-            "video": "shopify://files/videos/auralis green.mp4",
-            "video_mobile": "shopify://files/videos/auralis green.mp4",
+            "video": "shopify://files/videos/auralis-green-clip-compressed.mp4",
+            "video_mobile": "shopify://files/videos/auralis-green-clip-compressed.mp4",
             "media_link": "",
             "title": "",
             "button_label": "Button label",
