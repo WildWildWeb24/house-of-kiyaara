@@ -47,6 +47,18 @@
           {%- liquid
             assign thumb = custom_thumb | default: m.preview_image
             assign v_alt = m.alt | default: product.title | append: ' influencer video' | escape
+
+            # HOK 2026-12-29: phones play Shopify's 720p copy when snippets/video-small-copy.liquid lists one
+            assign phone_url = ''
+            assign large_source = m.sources | where: 'format', 'mp4' | sort: 'height' | last
+            assign v_hash = large_source.url | split: '/' | last | split: '.' | first
+            capture small_name
+              render 'video-small-copy', hash: v_hash
+            endcapture
+            assign small_name = small_name | strip
+            if small_name != blank and v_hash != blank
+              assign phone_url = large_source.url | split: v_hash | first | append: v_hash | append: '/' | append: v_hash | append: '.' | append: small_name
+            endif
           -%}
           <button type="button" class="hok-inf-video" style="aspect-ratio: {{ tile_ratio }};" data-hok-inf-open="{{ block.id }}-{{ i }}" aria-label="Play video: {{ v_alt }}">
             {%- if thumb != blank -%}
@@ -56,7 +68,7 @@
               <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
             </span>
           </button>
-          <template data-hok-inf-video="{{ block.id }}-{{ i }}">
+          <template data-hok-inf-video="{{ block.id }}-{{ i }}"{% if phone_url != blank %} data-phone-src="{{ phone_url }}"{% endif %}>
             {{ m | video_tag: controls: true, playsinline: true, preload: 'auto', class: 'hok-inf-modal__video', image_size: '1200x' }}
           </template>
         {%- else -%}
@@ -179,8 +191,17 @@
         if (!tpl || !modal) return;
         var stage = modal.querySelector('[data-hok-inf-stage]');
         stage.innerHTML = '';
-        stage.appendChild(tpl.content.cloneNode(true));
-        var v = stage.querySelector('video');
+        var copy = tpl.content.cloneNode(true);
+        var phoneSrc = tpl.getAttribute('data-phone-src');
+        var v = copy.querySelector('video');
+        // Phones: swap to the smaller file before the video is on the page, so only one file downloads
+        if (v && phoneSrc && window.matchMedia('(max-width: 767px)').matches) {
+          var largeSrc = (v.querySelector('source') || v).getAttribute('src');
+          v.querySelectorAll('source').forEach(function (s) { s.remove(); });
+          v.addEventListener('error', function () { if (largeSrc) { v.src = largeSrc; v.play().catch(function () {}); } }, { once: true });
+          v.src = phoneSrc;
+        }
+        stage.appendChild(copy);
         modal._hokOpener = opener;
         lockScroll();
         if (typeof modal.showModal === 'function') modal.showModal(); else modal.setAttribute('open', '');
