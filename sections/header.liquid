@@ -109,9 +109,9 @@
 {%- capture logo_element -%}
   <a class="header-logo{% if use_alt_logo_on_overlay %} --alt-on-overlay{% endif %}" href="{{ routes.root_url }}">
     {% if logo_image %}
-      {{ logo_image | image_url: width: 600 | image_tag: width: logo_image.width, height: logo_image.height, preload: true, alt: 'shop.name', class: 'site-logo --default' }}
+      {{ logo_image | image_url: width: 600 | image_tag: width: logo_image.width, height: logo_image.height, preload: true, alt: shop.name, class: 'site-logo --default' }}
       {% if use_alt_logo_on_overlay %}
-      {{ alt_logo_image | image_url: width: 600 | image_tag: width: logo_image.width, height: logo_image.height, preload: true, alt: 'shop.name', class: 'site-logo --alt' }}
+      {{ alt_logo_image | image_url: width: 600 | image_tag: width: logo_image.width, height: logo_image.height, preload: true, alt: shop.name, class: 'site-logo --alt' }}
       {% endif %}
     {% else %}
       <h1 class="site-logo size--tiny --text pt-12 pb-12">{{ shop.name }}</h1>

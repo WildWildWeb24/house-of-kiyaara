@@ -195,6 +195,23 @@
     <link rel="preconnect" href="https://sdk.gokwik.co">
     <link rel="preconnect" href="https://gkx.gokwik.co" crossorigin>
 
+    {%- comment -%}
+      HOK 2026-12-29: Shiprocket's checkout script (uc.js) is not used, GoKwik is the checkout. The Shiprocket app still
+      asks Shopify to add it to every page, so it is skipped here. Shipping through Shiprocket is not affected.
+      Must run BEFORE content_for_header. To bring the script back: remove this script block.
+    {%- endcomment -%}
+    <script>
+    (function () {
+      try {
+        var origInsert = Node.prototype.insertBefore;
+        Node.prototype.insertBefore = function (n) {
+          if (n && n.nodeName === 'SCRIPT' && /sr-cdn\.shiprocket\.in\/sr-promise\/static\/uc\.js/.test(n.src || '')) return n;
+          return origInsert.apply(this, arguments);
+        };
+      } catch (e) { /* never break the page */ }
+    })();
+    </script>
+
     {%- if request.page_type != 'index' -%}{%- render 'home-only-widgets' -%}{%- endif -%}
     {{ content_for_header }}
 

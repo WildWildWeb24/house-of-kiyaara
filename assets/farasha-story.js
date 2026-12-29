@@ -58,7 +58,7 @@ const nodes=chapters.map((c,i)=>{
 
  if(c.chapterType==='welcome'||c.originalIndex===0){
   el.classList.add('opening-slide');
-  const welcome=document.createElement('h1');
+  const welcome=document.createElement('p');welcome.className='opening-welcome';
   welcome.textContent=c.title||'Welcome';
   el.append(welcome);
   if(c.kiyaaraLogo){
