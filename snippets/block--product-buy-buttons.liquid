@@ -101,7 +101,7 @@
           endif
         -%}
         {%- if show_freebie_line -%}
-          <p class="product-form__freebie-line" style="margin: 0 0 10px; text-align: center; font-size: 14px; line-height: 1.4;">{{ block.settings.freebie_message | escape }}</p>
+          <p class="product-form__freebie-line" style="margin: 0 0 10px; text-align: left; color: #c72d00; font-size: 14px; line-height: 1.4;">{{ block.settings.freebie_message | escape }}</p>
         {%- endif -%}
 
         <div class="add-to-cart-container{% if quantity_input %} with-quantity-input{% endif %}">
