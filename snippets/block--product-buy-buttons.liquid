@@ -90,6 +90,20 @@
           </button>
         {%- endcapture -%}
 
+        {%- comment -%} HOK 2026-12-29: freebies line. Only where this product alone earns the first freebie (gift cards never do). {%- endcomment -%}
+        {%- liquid
+          assign freebie_min = settings.free_sticker_threshold | default: 999 | times: 100
+          assign show_freebie_line = false
+          if block.settings.freebie_message != blank and settings.enable_free_scarf and product.gift_card? == false and buttons_disabled != true
+            if product.selected_or_first_available_variant.price >= freebie_min
+              assign show_freebie_line = true
+            endif
+          endif
+        -%}
+        {%- if show_freebie_line -%}
+          <p class="product-form__freebie-line" style="margin: 0 0 10px; text-align: center; font-size: 14px; line-height: 1.4;">{{ block.settings.freebie_message | escape }}</p>
+        {%- endif -%}
+
         <div class="add-to-cart-container{% if quantity_input %} with-quantity-input{% endif %}">
         {% if quantity_input %}
           {{ quantity_input }}

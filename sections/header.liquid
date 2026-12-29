@@ -186,7 +186,8 @@
 
   {%- for block in section.blocks -%}
     {%- comment -%} HOK 2026-12-19: no gift tracker on the About Farasha page, so the story fits the screen {%- endcomment -%}
-    {%- if block.type == 'tracker_strip' and settings.enable_free_scarf and template.suffix != 'about-the-farasha-collection' -%}
+    {%- comment -%} HOK 2026-12-29: no gift tracker on product pages; the line above the add to cart button points to the freebies instead {%- endcomment -%}
+    {%- if block.type == 'tracker_strip' and settings.enable_free_scarf and template.suffix != 'about-the-farasha-collection' and request.page_type != 'product' -%}
       {% render 'header-gift-tracker-strip', block: block, section_id: section.id %}
     {%- endif -%}
   {%- endfor -%}
