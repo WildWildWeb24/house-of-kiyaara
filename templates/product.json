@@ -144,13 +144,14 @@
         "buy_buttons": {
           "type": "buy_buttons",
           "settings": {
+            "freebie_message": "Add to cart to reveal your freebies",
             "show_dynamic_checkout": true,
             "show_gift_card_recipient": true,
             "add_multipliers": "",
             "add_multipliers_layout": "single-line",
-            "sm_margin_top": 20,
+            "sm_margin_top": 16,
             "block_column": "left",
-            "margin_top": 40
+            "margin_top": 16
           }
         },
         "custom_liquid_dkRtjj": {
@@ -445,12 +446,12 @@
         "price",
         "sibling_products_XQJUEK",
         "variant_picker",
+        "buy_buttons",
         "text_3A9nGQ",
         "description",
         "custom_liquid_KbBNk4",
         "custom_liquid_cYMBUm",
         "same_day_pincode_checker_VNqrLy",
-        "buy_buttons",
         "custom_liquid_dkRtjj",
         "custom_liquid_mG8JnJ",
         "coupon_offer_aura700",
