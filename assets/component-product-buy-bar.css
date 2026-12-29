@@ -29,16 +29,51 @@
 .the-buy-bar .product-form {
   flex-grow: 1;
 }
+/* HOK 2026-12-29: phones show the price and crossed-out price on the left, add to cart on the right */
 @media only screen and (max-width: 767px) {
-  .product-buy-bar:before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(transparent, var(--color-overlay));
-    opacity: 0.25;
+  .product-buy-bar {
+    padding: 10px var(--container-margin) calc(10px + env(safe-area-inset-bottom, 0px));
+    background-color: var(--color-background);
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+  }
+  .the-buy-bar {
+    flex-wrap: nowrap;
+    gap: 16px;
+  }
+  .the-buy-bar .image-and-titles {
+    display: flex;
+    flex: 0 0 auto;
+  }
+  .the-buy-bar .image-and-titles .media,
+  .the-buy-bar .image-and-titles .h6 {
+    display: none;
+  }
+  .the-buy-bar .price {
+    font-size: 16px;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .the-buy-bar .price s {
+    font-size: 13px;
+  }
+  .the-buy-bar .product-form {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .the-buy-bar .product-form__submit {
+    padding-left: 8px;
+    padding-right: 8px;
+    white-space: nowrap;
+  }
+}
+/* Narrow phones: crossed-out price goes under the price */
+@media only screen and (max-width: 374px) {
+  .the-buy-bar .price-sale {
+    display: flex;
+    flex-direction: column;
+  }
+  .the-buy-bar .price:not(.price--on-sale) .price-sale {
+    display: none;
   }
 }
 
