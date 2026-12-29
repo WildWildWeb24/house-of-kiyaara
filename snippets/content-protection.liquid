@@ -1,0 +1,24 @@
+{%- comment -%}
+  HOK 2026-12-29: stops right-clicking, selecting, copying and dragging text and pictures. Replaces the Securify app embed,
+  which was used only for this and kept phones busy for about 0.25 s on every page (Google test).
+  Form fields work normally, so shoppers can still paste an email, address or code. "Tap to copy" offer codes still work.
+  Off in the theme editor. It discourages copying; it can't stop screenshots or someone who knows how to switch it off.
+  To undo: remove the render line in layout/theme.liquid and switch the Securify app embed back on.
+{%- endcomment -%}
+{%- unless request.design_mode -%}
+<style>
+  body{-webkit-user-select:none;user-select:none}
+  input,textarea,select,[contenteditable="true"],[contenteditable="true"] *{-webkit-user-select:auto;user-select:auto}
+  img,video{-webkit-touch-callout:none}
+</style>
+<script>
+(function(){
+  var field=function(e){var t=e.target;t=t&&t.nodeType===3?t.parentNode:t;return !!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable="true"]'))};
+  var stop=function(e){if(!field(e))e.preventDefault()};
+  ['contextmenu','copy','cut','selectstart','dragstart'].forEach(function(n){document.addEventListener(n,stop)});
+  document.addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&/^[acsxu]$/i.test(e.key||''))stop(e);
+  });
+})();
+</script>
+{%- endunless -%}

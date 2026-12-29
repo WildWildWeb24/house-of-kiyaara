@@ -253,7 +253,7 @@
       },
       "6860625604077830985": {
         "type": "shopify://apps/securify/blocks/browser-blocker/e3ed2576-9111-486f-86eb-a36b6bee4e94",
-        "disabled": false,
+        "disabled": true,
         "settings": {}
       },
       "1219337400145039034": {

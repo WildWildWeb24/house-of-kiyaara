@@ -216,6 +216,7 @@
     })();
     </script>
 
+    {%- render 'content-protection' -%}
     {%- render 'hold-tracking-scripts' -%}
     {%- if request.page_type != 'index' -%}{%- render 'home-only-widgets' -%}{%- endif -%}
     {{ content_for_header }}
