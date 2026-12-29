@@ -145,6 +145,7 @@
           "type": "buy_buttons",
           "settings": {
             "freebie_message": "Add to cart to reveal your freebies",
+            "solid_add_to_cart": true,
             "show_dynamic_checkout": true,
             "show_gift_card_recipient": true,
             "add_multipliers": "",

@@ -72,7 +72,7 @@
         {% endif %}
 
         {%- capture add_to_cart_button -%}
-          <button type="submit" name="add" class="product-form__submit btn btn--full {% if show_dynamic_checkout %}btn--secondary{% else %}btn--primary{% endif %}" {% if buttons_disabled %}disabled{% endif %} {% if settings.add_to_cart_type == 'drawer' %}aria-haspopup="dialog"{% endif %}>
+          <button type="submit" name="add" class="product-form__submit btn btn--full {% if show_dynamic_checkout and block.settings.solid_add_to_cart != true %}btn--secondary{% else %}btn--primary{% endif %}" {% if buttons_disabled %}disabled{% endif %} {% if settings.add_to_cart_type == 'drawer' %}aria-haspopup="dialog"{% endif %}>
           <span>
           {%- if product.selected_or_first_available_variant.available -%}
             {%- if is_preorder -%}
@@ -101,7 +101,10 @@
           endif
         -%}
         {%- if show_freebie_line -%}
-          <p class="product-form__freebie-line" style="margin: 0 0 10px; text-align: left; color: #c72d00; font-size: 14px; line-height: 1.4;">{{ block.settings.freebie_message | escape }}</p>
+          <p class="product-form__freebie-line">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="11" height="11"><path fill="currentColor" d="M12 0c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12-1.2-7.2-4.8-10.8-12-12 7.2-1.2 10.8-4.8 12-12z"/></svg>
+            <span>{{ block.settings.freebie_message | escape }}</span>
+          </p>
         {%- endif -%}
 
         <div class="add-to-cart-container{% if quantity_input %} with-quantity-input{% endif %}">
