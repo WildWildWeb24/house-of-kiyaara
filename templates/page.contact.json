@@ -12,7 +12,12 @@
     "main": {
       "type": "main-page",
       "disabled": true,
-      "settings": {}
+      "settings": {
+        "color_scheme": "",
+        "heading_text_align": "left",
+        "sm_size_multiplier": "sm-size--default",
+        "size_multiplier": "size--default"
+      }
     },
     "contact_form": {
       "type": "contact-form",
@@ -33,7 +38,7 @@
         "text-1": {
           "type": "text",
           "settings": {
-            "text": "<p><strong>Open hours</strong><br>Monday – Friday: 10:00am – 7:30pm CET<br>Saturday: 10:00am – 6:00pm CET <br> Sunday: 11:00am – 6:00pm CET</p>",
+            "text": "<p><strong>Open hours</strong><br/>Monday – Friday: 10:00am – 7:30pm IST<br/>Saturday: 10:00am – 6:00pm IST&nbsp;<br/>Sunday: 11:00am – 6:00pm IST</p>",
             "sm_size_multiplier": "sm-size--default",
             "sm_margin_top": 12,
             "sm_margin_bottom": 24,
@@ -85,7 +90,10 @@
         "input-2",
         "input-4"
       ],
-      "settings": {}
+      "settings": {
+        "color_scheme": "",
+        "text_alignment": "center"
+      }
     }
   },
   "order": [
