@@ -70,6 +70,9 @@
 
     {%- comment -%} Preload links below here {%- endcomment -%}
     {% # theme-check-disable %}
+    {%- if settings.base_font.family == 'Inter' and settings.header_font.family == 'Inter' %}
+      <link rel="preload" as="font" fetchpriority="high" href="{{ 'inter-hok.woff2' | asset_url }}" type="font/woff2" crossorigin>
+    {%- else -%}
     {% unless settings.base_font.system? -%}
       <link
         rel="preload"
@@ -90,6 +93,7 @@
         crossorigin
       >
     {% endunless -%}
+    {%- endif %}
     {% if settings.animate_sections -%}
       <link
         rel="preload"
@@ -212,6 +216,7 @@
     })();
     </script>
 
+    {%- render 'hold-tracking-scripts' -%}
     {%- if request.page_type != 'index' -%}{%- render 'home-only-widgets' -%}{%- endif -%}
     {{ content_for_header }}
 

@@ -33,7 +33,7 @@ class InfiniteScroll extends HTMLElement {
           this.fetchNextPage();
         }
       });
-    }, { threshold: 0.5 });
+    }, { rootMargin: '800px 0px' }); // HOK 2026-12-29: start before the shopper reaches the end
 
     observer.observe(this);
   }

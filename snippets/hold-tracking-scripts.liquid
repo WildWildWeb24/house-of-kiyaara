@@ -1,0 +1,28 @@
+{%- comment -%}
+  HOK 2026-12-29: tracking scripts that wait until the page has finished loading. Nothing is removed, they only start later.
+  - Waiting now: Microsoft Clarity and the Hotstar pixel.
+  - Meta and Google Tag Manager are NOT held: visitors who leave early would be missing from the ad reports. To hold Meta
+    too, once Yamani agrees, add |connect\.facebook\.net to the list below.
+  Must be rendered BEFORE content_for_header. To undo: remove the render line in layout/theme.liquid.
+{%- endcomment -%}
+<script>
+(function () {
+  try {
+    var LATER = /clarity\.ms\/tag|hotstar\.com\/static\/pixel/;
+    var released = false, queue = [];
+    var insertNow = Node.prototype.insertBefore, appendNow = Node.prototype.appendChild;
+    var wait = function (n) { return !released && n && n.nodeName === 'SCRIPT' && LATER.test(n.src || ''); };
+    Node.prototype.insertBefore = function (n) { if (wait(n)) { queue.push(n); return n; } return insertNow.apply(this, arguments); };
+    Node.prototype.appendChild = function (n) { if (wait(n)) { queue.push(n); return n; } return appendNow.apply(this, arguments); };
+    var release = function () {
+      if (released) return;
+      released = true;
+      queue.splice(0).forEach(function (n) { try { appendNow.call(document.head, n); } catch (e) {} });
+    };
+    window.addEventListener('load', function () {
+      if ('requestIdleCallback' in window) requestIdleCallback(release, { timeout: 2000 }); else setTimeout(release, 500);
+    });
+    setTimeout(release, 10000);
+  } catch (e) { /* never break the page */ }
+})();
+</script>
