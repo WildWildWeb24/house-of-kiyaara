@@ -377,7 +377,7 @@
         "enable_language_selector": false,
         "enable_country_selector": false,
         "enable_follow_on_shop": false,
-        "disclaimer_text": "<p>Our Customer Care team is available Monday to Friday, 10:00 am – 7:30 pm, Saturday, 10:00 am – 6:00 pm, and Sunday, 11:00 am – 6:00 pm IST. For any questions or support, reach us at <strong>hello@houseofkiyaara.com</strong>. House of Kiyaara processes personal data responsibly; details on how we collect, use, and protect your information can be found in our <a href=\"/policies/privacy-policy\">Privacy Policy</a>. To ensure our emails reach your inbox, please add <strong>hello@houseofkiyaara.com</strong> to your address book.</p>"
+        "disclaimer_text": "<p>Our Customer Care team is available Monday to Friday, 10:00 am – 7:30 pm, Saturday, 10:00 am – 6:00 pm, and Sunday, 11:00 am – 6:00 pm IST. For any questions or support, reach us at <a href=\"mailto:support@houseofkiyaara.com\">support@houseofkiyaara.com</a>. House of Kiyaara processes personal data responsibly; details on how we collect, use, and protect your information can be found in our <a href=\"/policies/privacy-policy\">Privacy Policy</a>. To ensure our emails reach your inbox, please add <strong>hello@houseofkiyaara.com</strong> to your address book.</p>"
       }
     }
   },
