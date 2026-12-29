@@ -82,7 +82,8 @@
                 image_mobile: block.settings.image_mobile,
                 preload: preload_media,
                 aspect_ratio: aspect_ratio,
-                sizes: sizes
+                sizes: sizes,
+                quality: 60
               %}
             {%- elsif block.type == 'video' -%}
               {%- render 'video_new', video_default: block.settings.video, video_mobile: block.settings.video_mobile, small_tile: true -%}

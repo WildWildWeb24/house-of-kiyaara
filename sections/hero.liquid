@@ -51,7 +51,8 @@
           {%- render 'picture',
             image_default: media_block.settings.image,
             image_mobile: media_block.settings.image_mobile,
-            preload: preload_media
+            preload: preload_media,
+            quality: 60
           -%}
         {%- when 'show_video' -%}
           {%- render 'video_new',
