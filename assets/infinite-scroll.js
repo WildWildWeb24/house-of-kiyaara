@@ -106,3 +106,27 @@ customElements.define('infinite-scroll', InfiniteScroll);
     document.getElementById('collection-ajax').innerHTML = content;
   }
 })();
+
+// HOK 2026-12-29: after the back button, return the shopper to the place they left (the browser alone often starts at the top).
+(() => {
+  const KEY = 'hokListScroll';
+  window.addEventListener('pagehide', () => {
+    try { sessionStorage.setItem(KEY, JSON.stringify({ url: window.location.href, y: Math.round(window.scrollY) })); } catch (e) {}
+  });
+
+  const nav = performance.getEntriesByType('navigation')[0];
+  if (!nav || nav.type !== 'back_forward') return;
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) {}
+  if (!saved || saved.url !== window.location.href || !(saved.y > 200)) return;
+
+  let touched = false;
+  ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach((type) => {
+    window.addEventListener(type, () => { touched = true; }, { once: true, passive: true });
+  });
+  const restore = () => {
+    if (!touched && window.scrollY < 100) window.scrollTo({ top: saved.y, behavior: 'instant' });
+  };
+  restore();
+  window.addEventListener('load', () => setTimeout(restore, 50));
+})();
