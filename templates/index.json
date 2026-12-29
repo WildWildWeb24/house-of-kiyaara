@@ -407,7 +407,7 @@
           "type": "row",
           "settings": {
             "media_width": "7",
-            "video": "shopify://files/videos/10 sec Montage.mp4",
+            "video": "shopify://files/videos/10-sec-montage-compressed.mp4",
             "video_autoplay": true,
             "video_controls": false,
             "desktop_alignment": "center",
