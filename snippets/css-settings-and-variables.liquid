@@ -11,11 +11,23 @@
 -%}
 
 {% style %}
+  {% comment %}
+    HOK 2026-12-29: one 38 KB file (assets/inter-hok.woff2) instead of four Inter files (155 KB). Same letters and widths
+    (Inter 4.1, display cut, SIL Open Font License). Italic is slanted by the browser. Used only while both fonts in the
+    theme settings are Inter; any other choice goes back to Shopify's own files.
+  {% endcomment %}
+  {% if settings.base_font.family == 'Inter' and settings.header_font.family == 'Inter' %}
+    {% assign hok_weights = '700,' | append: settings.base_font.weight | append: ',' | append: settings.header_font.weight | split: ',' | uniq %}
+    {% for w in hok_weights %}
+    @font-face { font-family: {{ settings.base_font.family }}; font-weight: {{ w }}; font-style: normal; font-display: swap; src: url("{{ 'inter-hok.woff2' | asset_url }}") format("woff2"); }
+    {% endfor %}
+  {% else %}
   {{ settings.base_font | font_face: font_display: 'swap' }}
   {{ body_font_bold | font_face: font_display: 'swap' }}
   {{ body_font_italic | font_face: font_display: 'swap' }}
   {{ body_font_bold_italic | font_face: font_display: 'swap' }}
   {{ settings.header_font | font_face: font_display: 'swap' }}
+  {% endif %}
 
   /* Colors - Schemes */
   {% for scheme in settings.color_schemes -%}
