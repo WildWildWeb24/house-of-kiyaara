@@ -166,7 +166,7 @@
             "text": "",
             "text_alignment": "center",
             "subtitle_tag": "h3",
-            "title_tag": "h2",
+            "title_tag": "h1",
             "sm_size_multiplier": "sm-size--default",
             "size_multiplier": "size--default"
           }

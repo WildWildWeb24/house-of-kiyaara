@@ -69,7 +69,7 @@
   {%- endif %}
   "offers": [
     {%- for variant in product.variants -%}
-      {%- if variant.price >= 250000 -%}{%- assign shipping_rate = 0 -%}{%- else -%}{%- assign shipping_rate = 9900 -%}{%- endif -%}
+      {%- if variant.price >= 250000 -%}{%- assign shipping_rate = 0 -%}{%- elsif variant.price > 50000 -%}{%- assign shipping_rate = 9900 -%}{%- else -%}{%- assign shipping_rate = 50000 -%}{%- endif -%}
     {
       "@type": "Offer",
       "url": {{ product_url | append: '?variant=' | append: variant.id | json }},

@@ -33,7 +33,7 @@
           "type": "title",
           "settings": {
             "title": "Fresh Off The Press",
-            "heading_tag": "h2",
+            "heading_tag": "h1",
             "sm_size_multiplier": "sm-size--gigantic",
             "sm_margin_top": 0,
             "size_multiplier": "size--huge",
