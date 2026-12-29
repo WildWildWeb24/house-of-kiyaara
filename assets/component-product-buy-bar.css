@@ -32,7 +32,7 @@
 /* HOK 2026-12-29: phones show the price and crossed-out price on the left, add to cart on the right */
 @media only screen and (max-width: 767px) {
   .product-buy-bar {
-    padding: 10px var(--container-margin) calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px));
     background-color: var(--color-background);
     border-top: 1px solid rgba(0, 0, 0, 0.1);
   }
