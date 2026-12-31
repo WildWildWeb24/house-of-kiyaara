@@ -72,7 +72,7 @@
       {% endcapture %}
 
       {%- if button_blocks_count == 0 and section.settings.media_link != blank -%}
-      <a href="{{ section.settings.media_link }}">
+      <a href="{{ section.settings.media_link }}"{% if section.settings.media_link_label != blank %} aria-label="{{ section.settings.media_link_label | escape }}"{% endif %}>
         {{ hero_text_container }}
       </a>
       {% else %}
@@ -106,6 +106,12 @@
       "id": "media_link",
       "label": "t:inputs.url.banner_link",
       "info": "t:inputs.url.banner_link_info"
+    },
+    {
+      "type": "text",
+      "id": "media_link_label",
+      "label": "Banner link label",
+      "info": "Not shown on the page. Tells Google and screen readers where the banner link goes. Change it when you change the banner."
     },
     {
       "type": "checkbox",

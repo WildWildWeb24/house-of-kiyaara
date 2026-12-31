@@ -33,6 +33,7 @@
       "settings": {
         "color_scheme": "default",
         "media_link": "shopify://collections/all-bags",
+        "media_link_label": "Festival of Joy: shop all bags",
         "enable_parallax": false,
         "enable_full_width": true,
         "sm_section_height": "auto",
