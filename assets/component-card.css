@@ -56,6 +56,14 @@
   height: 100%;
 }
 
+/* HOK 2026-12-31: phones never show the second photo in the product grid, so it is not downloaded there.
+   Product sliders still use it. */
+@media (hover: none), (max-width: 767px) {
+  #product-grid-ajax .card-hover-images > *:last-child {
+    display: none;
+  }
+}
+
 /* Second image on cycle */
 .card.show-second-image .card-hover-images > *:first-child > * {
   opacity: 0;

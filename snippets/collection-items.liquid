@@ -1,6 +1,7 @@
 {%- liquid
   assign section_blocks = section.blocks | map: 'settings'
-  assign items_to_preload = ipr_array[2] | times: 2
+  # HOK 2026-12-31: only the first 4 photos load with priority (phones show 2 per row). It was 8.
+  assign items_to_preload = 4
 
   # Section index check
   if section.index < 3 and section.location == 'template'
