@@ -81,8 +81,8 @@
       card.setAttribute('data-featured-product', handle);
       var first = firstProductCard();
       if (first !== card) grid.insertBefore(card, first);
-      window.gtmLayer = window.gtmLayer || [];
-      window.gtmLayer.push({ event: 'featured_product_shown', featured_handle: handle });
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: 'featured_product_shown', featured_handle: handle });
     }
 
     // 1. The product is already on this page: move its card to the front.

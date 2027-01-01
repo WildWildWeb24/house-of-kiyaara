@@ -11,8 +11,8 @@
   const isDesktop = () => innerWidth >= 768;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData;
   const track = (event, post) => {
-    window.gtmLayer = window.gtmLayer || [];
-    window.gtmLayer.push({ event, video_product: post.title, video_product_id: post.id });
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event, video_product: post.title, video_product_id: post.id });
   };
   const soundIcon = (off) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="${off ? 'M17 9l5 6M22 9l-5 6' : 'M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12'}"/></svg>`;
 

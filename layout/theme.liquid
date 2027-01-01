@@ -5,16 +5,12 @@
   data-add-to-cart-type="{{ settings.add_to_cart_type }}"
 >
   <head>
-    {%- comment -%}
-      HOK 2027-01-01: Tag Manager has its own list, gtmLayer. Shopify's Google & YouTube app uses dataLayer. With one shared
-      list, Tag Manager loaded the app's Google tags a second time. Events meant for Tag Manager must be pushed to gtmLayer.
-    {%- endcomment %}
     <!-- Google Tag Manager -->
     <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
     j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    })(window,document,'script','gtmLayer','GTM-W2TZLFJM');</script>
+    })(window,document,'script','dataLayer','GTM-W2TZLFJM');</script>
     <!-- End Google Tag Manager -->
     <meta name="google-site-verification" content="2sYIy2e0mTIMIyxLpGMB_OgpDEFrPQj4eaqTkb93aSI" /> <!-- Google My Business -->
     <meta name="google-site-verification" content="jYfkcBENnoNWc6Bk8dXcCnxZIPPWxj9UKcysKfWbM4o" /> <!-- Google Search Console -->
