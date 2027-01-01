@@ -100,8 +100,8 @@
         note.value = 'Shop by video';
         form.append(note);
         form.addEventListener('submit', function () {
-          window.dataLayer = window.dataLayer || [];
-          window.dataLayer.push({ event: 'shop_video_add_to_cart', video_product: {{ product.title | json }}, video_product_id: '{{ product.id }}' });
+          window.gtmLayer = window.gtmLayer || [];
+          window.gtmLayer.push({ event: 'shop_video_add_to_cart', video_product: {{ product.title | json }}, video_product_id: '{{ product.id }}' });
         });
       });
     });
