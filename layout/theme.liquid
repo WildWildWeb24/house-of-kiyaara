@@ -16,6 +16,12 @@
     <meta name="google-site-verification" content="jYfkcBENnoNWc6Bk8dXcCnxZIPPWxj9UKcysKfWbM4o" /> <!-- Google Search Console -->
     <meta name="p:domain_verify" content="5ce962a5b241d945d00f935865d03c93"/>
 
+      <!-- Gokwik theme code start -->
+<link rel="dns-prefetch" href="https://pdp.gokwik.co/">
+<link rel="dns-prefetch" href="https://api.gokwik.co">
+{% render 'gokwik' %}
+<!-- Gokwik theme code End -->
+
     {%- comment -%} Critical metas below here {%- endcomment -%}
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -273,11 +279,7 @@
     {% if settings.head_custom_liquid != blank -%}
       {{ settings.head_custom_liquid }}
     {% endif %}
-  <!-- Gokwik theme code start -->
-<link rel="dns-prefetch" href="https://pdp.gokwik.co/">
-<link rel="dns-prefetch" href="https://api.gokwik.co">
-{% render 'gokwik' %}
-<!-- Gokwik theme code End -->
+
 </head>
 
   <body class="woolman">
