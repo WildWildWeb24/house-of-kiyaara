@@ -307,21 +307,3 @@ variant-selects .grid {
 .recipient-form .error-message::first-letter {
   text-transform: capitalize;
 }
-
-/* HOK 2026-12-29: freebies strip above the add to cart button (Figma: Freebie CTA concept - sage) */
-.product-form__freebie-line {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin: 0 0 7px;
-  padding: 3px 8px;
-  background-color: #eaf1e8;
-  color: #16463b;
-  font-size: 14px;
-  line-height: 18px;
-  text-align: center;
-}
-.product-form__freebie-icon {
-  flex-shrink: 0;
-}

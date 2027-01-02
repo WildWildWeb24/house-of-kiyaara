@@ -1,0 +1,22 @@
+{%- comment -%}
+  HOK 2027-01-02: freebies line, above the main product photo (was above the add to cart button).
+  Text: theme editor > product page > Buy buttons > "Freebies line above the product photo".
+  Shown only where this product alone earns the first freebie (gift cards never do) and it is in stock.
+  Accepts: block (the buy_buttons block)
+{%- endcomment -%}
+{%- liquid
+  assign freebie_min = settings.free_sticker_threshold | default: 999 | times: 100
+  assign freebie_variant = product.selected_or_first_available_variant
+  assign show_freebie_line = false
+  if block.settings.freebie_message != blank and settings.enable_free_scarf and product.gift_card? == false
+    if freebie_variant.available and freebie_variant.price > 0 and freebie_variant.price >= freebie_min
+      assign show_freebie_line = true
+    endif
+  endif
+-%}
+{%- if show_freebie_line -%}
+  <p class="product-form__freebie-line">
+    <span class="product-form__freebie-icon" aria-hidden="true">🎁</span>
+    <span>{{ block.settings.freebie_message | escape }}</span>
+  </p>
+{%- endif -%}

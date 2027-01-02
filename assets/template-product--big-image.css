@@ -32,6 +32,25 @@
   }
 }
 
+/* HOK 2027-01-02: freebies strip above the main product photo (Figma: Freebie CTA concept - sage).
+   Kept here, not in component-product-form.css, because that file loads late and this strip is at the top. */
+.product-form__freebie-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 3px 8px;
+  background-color: #eaf1e8;
+  color: #16463b;
+  font-size: 14px;
+  line-height: 18px;
+  text-align: center;
+}
+.product-form__freebie-icon {
+  flex-shrink: 0;
+}
+
 /* Image and hotspots styles */
 .media-area .hotspot-container {
   position: sticky;
