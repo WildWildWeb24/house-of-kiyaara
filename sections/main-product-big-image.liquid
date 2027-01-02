@@ -315,6 +315,8 @@
     {% endif %}
     <div class="grid grid--product-main-content desktop-grid-columns-{{ desktop_grid_columns }} {%- if tablet_content_split %} tablet--content-columns-split {%- endif %} {%- if section.settings.extend_tablet_breakpoint %} tablet--extend-breakpoint {%- endif %}">
       <div id="big-image-{{ section.id }}" class="media-area sm-down-p-page" style="--md-media-column-start: {{ image_column_start }}; --md-media-column-span: {{ image_column_span }};">
+        {%- assign buy_buttons_block = section.blocks | where: 'type', 'buy_buttons' | first -%}
+        {%- render 'product-freebie-line', block: buy_buttons_block -%}
         <div class="hotspot-container br-img" style="--image-background: {{ section.settings.image_background }};">
           {% liquid
             # Sizes attr calculations
@@ -1910,7 +1912,7 @@
         {
           "type": "text",
           "id": "freebie_message",
-          "label": "Freebies line above the buttons",
+          "label": "Freebies line above the product photo",
           "info": "Shown only on products whose price reaches the first freebie amount in Theme settings. Leave empty to hide it."
         },
         {
