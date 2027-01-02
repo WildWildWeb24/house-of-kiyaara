@@ -170,9 +170,9 @@
           "name": "Payment Process",
           "settings": {
             "custom_liquid": "<p style=\"font-size: 10px; color: #222; margin: 0 0 8px 0; padding: 0; font-weight: 500;\">Secure and easy payment process</p>\n<img src=\"https://cdn.shopify.com/s/files/1/0567/8661/6449/files/HOK_Secure_Payments_no_razorpay.png?v=1796723321\" alt=\"payment-process\" style=\"display:block;width:100%;height:auto;margin:0;padding:0;border:0;box-shadow:none;max-width:100%;\">",
-            "sm_margin_top": 8,
+            "sm_margin_top": 16,
             "block_column": "left",
-            "margin_top": 8
+            "margin_top": 16
           }
         },
         "coupon_offer_aura700": {
@@ -448,13 +448,13 @@
         "sibling_products_XQJUEK",
         "variant_picker",
         "buy_buttons",
+        "custom_liquid_mG8JnJ",
         "text_3A9nGQ",
         "description",
         "custom_liquid_KbBNk4",
         "custom_liquid_cYMBUm",
         "same_day_pincode_checker_VNqrLy",
         "custom_liquid_dkRtjj",
-        "custom_liquid_mG8JnJ",
         "coupon_offer_aura700",
         "coupon_offer_ila500",
         "coupon_offer_save400",
